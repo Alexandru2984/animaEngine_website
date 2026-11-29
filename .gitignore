@@ -37,3 +37,6 @@ Thumbs.db
 !.vscode/extensions.json
 *.swp
 *~
+
+# Download figure, fetched at build time (scripts/fetch-download-count.mjs)
+src/data/download-count.json

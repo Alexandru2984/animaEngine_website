@@ -19,9 +19,10 @@
     "validate": "npm run check && npm run test && npm run build && npm run verify:dist",
     "releases:sync": "node scripts/sync-releases.mjs",
     "downloads:stats": "node scripts/download-stats.mjs",
+    "downloads:count": "node scripts/fetch-download-count.mjs",
     "assets:derive": "node scripts/derive-assets.mjs",
-    "deploy:dry-run": "npm run build && npm run verify:dist && wrangler deploy --dry-run",
-    "deploy": "npm run build && npm run verify:dist && wrangler deploy"
+    "deploy:dry-run": "npm run downloads:count && npm run build && npm run verify:dist && wrangler deploy --dry-run",
+    "deploy": "npm run downloads:count && npm run build && npm run verify:dist && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",

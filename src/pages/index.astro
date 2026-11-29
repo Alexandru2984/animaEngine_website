@@ -12,10 +12,12 @@ import { getDownloadContext } from '../lib/site-downloads';
 import { PLATFORM_OSES } from '../lib/downloads';
 import { formatDate, isoDay } from '../lib/format';
 import { softwareApplication } from '../lib/structured-data';
+import { getDownloadFigure } from '../lib/download-figure';
 import type { CastMember } from '../data/stage';
 
 const ctx = getDownloadContext();
 const version = ctx.latest?.version;
+const downloads = getDownloadFigure();
 
 const heroCast: CastMember[] = [
   { name: 'cat', kind: 'walker' },
@@ -54,6 +56,7 @@ const ledgeCast: CastMember[] = [
         </div>
         <p class="hero-meta">
           {version ? `Version ${version} for Linux. Windows is new and experimental.` : 'For Linux. Windows is new and experimental.'}
+          {downloads && <span data-downloads-floor={downloads.floor}> Downloaded over {downloads.text} times.</span>}
         </p>
         <p class="hero-note" data-os-cta-note hidden></p>
       </div>
@@ -132,6 +135,9 @@ const ledgeCast: CastMember[] = [
             </a>
             <a class="link" href="/download/#verify">Checksums and install steps</a>
           </div>
+          <p class="get-star">
+            Enjoying it? <a href={links.repo} rel="noopener noreferrer">Star it on GitHub</a> so more people can find it.
+          </p>
         </div>
         <div class="get-list">
           {
@@ -252,6 +258,12 @@ const ledgeCast: CastMember[] = [
 
   .get-head p {
     color: var(--haze);
+  }
+
+  .get-star {
+    margin: var(--s-6) 0 0;
+    color: var(--haze);
+    font-size: var(--t-sm);
   }
 
   .get-head .btn-row {

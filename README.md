@@ -84,6 +84,7 @@ range Worker; use `npm run preview` for a production-like run.
 | `npm run validate` | `check` + `test` + `build` + `verify:dist` — run before every deploy |
 | `npm run releases:sync` | Refresh release data from the GitHub Releases API |
 | `npm run downloads:stats` | Print GitHub's download counts per release and platform (`--json` for machine-readable output) |
+| `npm run downloads:count` | Write the download figure the site shows to `src/data/download-count.json` (not committed) |
 | `npm run assets:derive` | Regenerate the derived files from `site-assets/` |
 | `npm run deploy:dry-run` | Build, verify, and bundle the Worker without uploading anything |
 | `npm run deploy` | Build, verify and deploy to Cloudflare (needs `wrangler login`) |
@@ -310,7 +311,24 @@ npm run downloads:stats -- --json
 ```
 
 The counts include automated downloads (mirrors, CI, bots) and repeated downloads, and
-the totals leave out the `SHA256SUMS` files. For visits to the site itself, Cloudflare's
+the totals leave out the `SHA256SUMS` files.
+
+**On the site.** The homepage hero and the download page show the total rounded *down* to
+the hundred ("downloaded over 1,100 times"), and nothing while it is under 100. Rounding
+keeps the figure honest given the automated downloads, and it is called downloads, never
+users. The figure is fetched at build time by `npm run downloads:count`
+(`scripts/fetch-download-count.mjs`, logic in `src/lib/download-count.js`) into
+`src/data/download-count.json`, which is git-ignored: no commits, no request from the
+visitor's browser. `npm run deploy` fetches it first; a failed fetch keeps the previous
+figure or shows none, and never fails a build. In CI every run fetches it, and the
+scheduled run redeploys when the rounded figure differs from the one on the live site
+(read from the `data-downloads-floor` attribute in the hero), so the site moves on in
+steps of a hundred.
+
+There are no reviews or star ratings on the site on purpose: hosting reviews would need a
+server, a database and moderation, and GitHub stars are linked, not counted, until the
+number speaks for itself. Real quotes, with permission and a link to their source, can be
+added once there are some (for example from GitHub Discussions). For visits to the site itself, Cloudflare's
 dashboard (*Analytics & Logs* for the zone, *Metrics* for the Worker) shows requests and
 visitors from its own logs, with nothing added to the pages.
 
