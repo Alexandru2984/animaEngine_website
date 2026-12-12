@@ -28,9 +28,9 @@ export const OS_INFO: Record<PlatformOS, OSInfo> = {
   },
   android: {
     name: 'Android',
-    status: 'planned',
-    statusLabel: STATUS_LABELS.planned,
-    note: environments.find((e) => e.id === 'android')?.notes ?? 'An Android version is planned.',
+    status: 'coming-soon',
+    statusLabel: STATUS_LABELS['coming-soon'],
+    note: environments.find((e) => e.id === 'android')?.notes ?? 'An Android version is coming soon.',
   },
   macos: {
     name: 'macOS',

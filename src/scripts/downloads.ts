@@ -111,9 +111,9 @@ function renderPicker(picker: HTMLElement, payload: PickerPayload, detection: De
     const [title, text] =
       info.status === 'unsupported'
         ? [`animaEngine does not run on ${info.name}`, info.note]
-        : info.status === 'planned'
+        : info.status === 'coming-soon'
           ? [
-              `animaEngine for ${info.name} is planned`,
+              `animaEngine for ${info.name} is coming soon`,
               `${info.note} Until then it runs on Linux and, experimentally, on Windows.`,
             ]
           : [`No ${info.name} package in ${payload.version}`, 'This release has no file for this system.'];

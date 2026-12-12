@@ -42,8 +42,8 @@ Sampled from `site-assets/screenshots/desktop.png` (sky `#4C3B75`–`#584391`, f
 | `--star` | `#f6c453` | **The one warm accent:** primary action, current page, focus ring — from the star character |
 | `--star-ink` | `#1f1633` | Text on `--star` |
 
-Status colours (`--stable`, `--optin`, `--experimental`, `--planned`, `--unsupported`,
-`--neutral`) appear only as text with a small dot; planned and not-published use a hollow dot.
+Status colours (`--stable`, `--optin`, `--experimental`, `--coming-soon`, `--unsupported`,
+`--neutral`) appear only as text with a small dot; coming-soon and not-published use a hollow dot.
 
 Measured contrast (WCAG): `--moon` on `--night` 16.3:1; `--haze` 9.8:1; `--mist` 7.3:1;
 `--violet` 7.8:1; `--star` 11.4:1; `--star-ink` on `--star` 10.6:1. On the hills

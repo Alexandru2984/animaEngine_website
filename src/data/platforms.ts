@@ -2,20 +2,20 @@
  * Where animaEngine runs, and how well. Source: README.md ("Wayland",
  * "Windows"), docs/faq.md ("Known problems"), ROADMAP.md ("Non-goals",
  * "Candidates for 1.6"), docs/porting-windows.md. Status describes 1.5.x.
- * Android is planned, on the maintainer's word (November 2026); it has no
- * release and no date.
+ * Android is coming soon, on the maintainer's word (December 2026): a build
+ * exists and is being tested; it has no release and no date.
  *
  * A platform is listed as supported only when the project says so; a logo or
  * a build target alone is not support.
  */
 
-export type SupportStatus = 'stable' | 'opt-in' | 'experimental' | 'planned' | 'not-published' | 'unsupported';
+export type SupportStatus = 'stable' | 'opt-in' | 'experimental' | 'coming-soon' | 'not-published' | 'unsupported';
 
 export const STATUS_LABELS: Record<SupportStatus, string> = {
   stable: 'Stable',
   'opt-in': 'Opt-in',
   experimental: 'Experimental',
-  planned: 'Planned',
+  'coming-soon': 'Coming soon',
   'not-published': 'Build it yourself',
   unsupported: 'Not supported',
 };
@@ -63,9 +63,9 @@ export const environments: PlatformRow[] = [
   {
     id: 'android',
     name: 'Android',
-    detail: 'In planning',
-    status: 'planned',
-    notes: 'An Android version is planned. There is no release and no date yet.',
+    detail: 'In testing',
+    status: 'coming-soon',
+    notes: 'An Android version is being tested and will be published once it is ready. There is no date yet.',
   },
   {
     id: 'macos',

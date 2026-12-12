@@ -206,15 +206,15 @@ code changes. A file whose CPU architecture cannot be told from its name is not 
 The latest stable release is the highest semantic version that is not a pre-release
 and has at least one installable file. If there is none, the download page says so and
 links to GitHub Releases. A platform without a file in the release shows its status
-instead of a button: macOS "Not supported", Android "Planned" (on the maintainer's word,
-with no release or date). When a release carries an `.apk`, the Android card offers it
+instead of a button: macOS "Not supported", Android "Coming soon" (on the maintainer's word:
+in testing, with no release or date). When a release carries an `.apk`, the Android card offers it
 automatically; change Android's status in `src/data/platforms.ts` and
 `src/lib/site-downloads.ts` at the same time.
 
 **OS detection** (`src/lib/os-detect.ts`) uses User-Agent Client Hints where the browser
 offers them (Chromium), including the CPU architecture, and falls back to the User-Agent
 string. Android, iOS/iPadOS (including iPads that report "Macintosh") and ChromeOS are
-told apart from desktop systems; Android visitors are told the Android version is planned,
+told apart from desktop systems; Android visitors are told the Android version is coming soon,
 iOS and ChromeOS visitors that animaEngine is a desktop app. The result only chooses which file is suggested first;
 nothing is downloaded until the visitor clicks, and every file stays listed. Visitors can
 switch systems by hand.

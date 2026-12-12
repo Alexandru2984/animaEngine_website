@@ -32,7 +32,7 @@
   --stable: #7fdcab;
   --optin: #93ccff;
   --experimental: #f6c453;
-  --planned: #c8b9ff;
+  --coming-soon: #c8b9ff;
   --unsupported: #ff9eac;
   --neutral: #c0b8e0;
 
@@ -420,11 +420,11 @@ hr {
   color: var(--experimental);
 }
 
-.status-planned {
-  color: var(--planned);
+.status-coming-soon {
+  color: var(--coming-soon);
 }
 
-.status-planned::before,
+.status-coming-soon::before,
 .status-not-published::before {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px currentColor;

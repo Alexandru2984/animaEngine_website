@@ -84,7 +84,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
           </li>
         ))}
       </ul>
-    ) : info.status === 'unsupported' || info.status === 'planned' ? (
+    ) : info.status === 'unsupported' || info.status === 'coming-soon' ? (
       <p class="empty">{info.note}</p>
     ) : (
       <p class="empty">
