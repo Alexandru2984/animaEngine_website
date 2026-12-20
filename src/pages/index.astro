@@ -62,9 +62,11 @@ const ledgeCast: CastMember[] = [
         <p class="hero-note" data-os-cta-note hidden></p>
       </div>
     </div>
-    <p class="stage-hint container">
-      <span data-stage-avoid>These are animaEngine's own characters. Click one.</span>
-    </p>
+    <div class="stage-hint">
+      <p class="container">
+        <span data-stage-avoid><Icon name="pointer" size={18} />These are animaEngine's own characters. Click one.</span>
+      </p>
+    </div>
   </Stage>
 
   <section class="section acts-section" id="features" aria-labelledby="features-title">
@@ -203,24 +205,32 @@ const ledgeCast: CastMember[] = [
     font-size: var(--t-sm);
   }
 
-  /* A small caption on the grass, out of the characters' way. */
+  /* A caption on the grass below the characters, on the copy's left edge.
+     The full-width box is positioned; the container inside it lines up with
+     the copy in normal flow. */
   .stage-hint {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: var(--s-4);
-    /* Block margins only: .container centres it with its inline margins. */
-    margin-block: 0;
-    display: flex;
-    justify-content: flex-end;
+    inset: auto 0 clamp(var(--s-4), 3vh, var(--s-6));
     pointer-events: none;
   }
 
+  /* Block margins only: .container centres it with its inline margins. */
+  .stage-hint p {
+    margin-block: 0;
+  }
+
   .stage-hint span {
-    max-width: none;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--s-2);
     color: var(--mist);
-    font-size: var(--t-xs);
-    text-align: right;
+    font-size: var(--t-sm);
+  }
+
+  .stage-hint span :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--violet);
   }
 
   /* ---------- Sections ---------- */
@@ -294,7 +304,7 @@ const ledgeCast: CastMember[] = [
     }
 
     .stage-hint span {
-      max-width: 22ch;
+      font-size: var(--t-xs);
     }
   }
 </style>
