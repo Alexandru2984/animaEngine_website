@@ -1,6 +1,7 @@
 ---
 /**
- * The downloads for one operating system from the latest stable release.
+ * The downloads for one operating system from the latest stable release, or,
+ * for Android, the preview APK from the Android app's own repository.
  * Rendered at build time: works without JavaScript. Links point straight at
  * the files on GitHub Releases; nothing starts until the visitor clicks.
  */
@@ -8,8 +9,9 @@ import Icon from './Icon.astro';
 import StatusBadge from './StatusBadge.astro';
 import CopyButton from './CopyButton.astro';
 import { ARCH_LABELS, type DownloadOption, type PlatformOS } from '../lib/downloads';
-import { formatBytes } from '../lib/format';
-import { OS_INFO } from '../lib/site-downloads';
+import { formatBytes, formatDate, isoDay } from '../lib/format';
+import { ANDROID_PREVIEW_WARNING, OS_INFO } from '../lib/site-downloads';
+import { getAndroidPreview } from '../lib/android-preview';
 import { links } from '../data/site';
 
 interface Props {
@@ -25,14 +27,31 @@ interface Props {
 const { os, options, version, releasesUrl, detail = 'full', headingLevel = 3 } = Astro.props;
 const info = OS_INFO[os];
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
+// The Android row offers the preview APK, with its own version and warning.
+const android = os === 'android' && options.length > 0 ? getAndroidPreview() : null;
+const shownVersion = android?.version ?? version;
+const installGuide = detail === 'full' ? '#android-install' : '/download/#android-install';
 ---
 
-<section class:list={['platform', `platform-${os}`, detail]} id={`downloads-${os}`} data-platform={os} aria-labelledby={`downloads-${os}-title`}>
+<section class:list={['platform', `platform-${os}`, detail, android && 'has-preview']} id={`downloads-${os}`} data-platform={os} aria-labelledby={`downloads-${os}-title`}>
   <header class="head">
     <Heading id={`downloads-${os}-title`}>{info.name}</Heading>
     <StatusBadge status={info.status} />
     <span class="detected-tag" data-detected-tag hidden>Your system</span>
   </header>
+
+  {
+    android && (
+      <p class="note note-warn preview-warn">
+        <Icon name="alert" size={18} />
+        <span>
+          <strong>An early, experimental preview.</strong>{' '}
+          {detail === 'full' ? ANDROID_PREVIEW_WARNING : 'Not on Google Play yet, and installing it takes your permission.'}{' '}
+          <a href={installGuide}>Read this before you install</a>.
+        </span>
+      </p>
+    )
+  }
 
   {
     options.length > 0 ? (
@@ -59,7 +78,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
                   {option.label}
                   <span class="visually-hidden">
                     {' '}
-                    for {info.name}, version {version}, {formatBytes(option.size)}
+                    for {info.name}, version {shownVersion}, {formatBytes(option.size)}
                   </span>
                 </span>
               ) : (
@@ -67,18 +86,27 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
                   Download
                   <span class="visually-hidden">
                     {' '}
-                    {option.label} for {info.name}, version {version}, {formatBytes(option.size)}
+                    {option.label} for {info.name}, version {shownVersion}, {formatBytes(option.size)}
                   </span>
                 </span>
               )}
             </a>
             {detail === 'full' && option.sha256 && (
               <div class="hash">
-                <span class="hash-label">SHA-256</span>
+                <span class="hash-label">{android ? 'File SHA-256' : 'SHA-256'}</span>
                 <code class="hash-value" id={`sha-${option.id}`}>
                   {option.sha256}
                 </code>
                 <CopyButton target={`sha-${option.id}`} label={`Copy the SHA-256 of ${option.fileName}`} />
+              </div>
+            )}
+            {detail === 'full' && android && (
+              <div class="hash">
+                <span class="hash-label">Certificate SHA-256</span>
+                <code class="hash-value" id={`cert-${option.id}`}>
+                  {android.certificateSha256}
+                </code>
+                <CopyButton target={`cert-${option.id}`} label="Copy the SHA-256 of the signing certificate" />
               </div>
             )}
           </li>
@@ -109,6 +137,23 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
         <span>
           {detail === 'full' ? info.note : 'x86_64 packages.'} Flatpak and AUR recipes are{' '}
           <a href="/docs/installation/#flatpak-built-locally">in the repository</a>, not yet published.
+        </span>
+      </p>
+    )
+  }
+  {
+    android && (
+      <p class="note">
+        <Icon name="info" size={18} />
+        <span>
+          {detail === 'full' ? (
+            <>
+              Version {android.version}, released <time datetime={isoDay(android.publishedAt)}>{formatDate(android.publishedAt)}</time>,
+              from the Android app’s <a href={android.releaseUrl} rel="noopener noreferrer">own repository</a>.
+            </>
+          ) : (
+            <>Version {android.version}: a separate app with the same characters and scenes.</>
+          )}
         </span>
       </p>
     )
@@ -175,6 +220,21 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   .empty {
     grid-column: 2;
     grid-row: 1 / span 2;
+  }
+
+  /* Android: the preview warning sits above the button, in the files' column. */
+  .has-preview .options {
+    grid-row: 2 / span 2;
+  }
+
+  .platform .preview-warn {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
+  }
+
+  .preview-warn strong {
+    color: var(--moon);
   }
 
   .options {
@@ -264,7 +324,9 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
     .options,
     .empty,
-    .platform :global(.note) {
+    .platform :global(.note),
+    .platform .preview-warn,
+    .has-preview .options {
       grid-column: 1;
       grid-row: auto;
     }
@@ -275,6 +337,15 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
     .option .btn {
       justify-self: start;
+    }
+
+    .hash {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .hash-label {
+      flex-basis: 100%;
     }
   }
 </style>

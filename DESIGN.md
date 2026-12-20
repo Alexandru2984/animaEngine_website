@@ -44,6 +44,8 @@ Sampled from `site-assets/screenshots/desktop.png` (sky `#4C3B75`–`#584391`, f
 
 Status colours (`--stable`, `--optin`, `--experimental`, `--coming-soon`, `--unsupported`,
 `--neutral`) appear only as text with a small dot; coming-soon and not-published use a hollow dot.
+Preview (the Android app) shares `--experimental`'s colour: both say it works, with rough edges.
+Its warning sits above the download button, as a note with the alert icon in `--star`.
 
 Measured contrast (WCAG): `--moon` on `--night` 16.3:1; `--haze` 9.8:1; `--mist` 7.3:1;
 `--violet` 7.8:1; `--star` 11.4:1; `--star-ink` on `--star` 10.6:1. On the hills

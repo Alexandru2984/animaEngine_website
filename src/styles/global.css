@@ -416,7 +416,8 @@ hr {
   color: var(--optin);
 }
 
-.status-experimental {
+.status-experimental,
+.status-preview {
   color: var(--experimental);
 }
 

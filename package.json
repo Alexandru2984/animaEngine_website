@@ -18,6 +18,7 @@
     "verify:dist": "node scripts/verify-dist.mjs",
     "validate": "npm run check && npm run test && npm run build && npm run verify:dist",
     "releases:sync": "node scripts/sync-releases.mjs",
+    "android:preview": "node scripts/android-preview.mjs",
     "downloads:stats": "node scripts/download-stats.mjs",
     "downloads:count": "node scripts/fetch-download-count.mjs",
     "assets:derive": "node scripts/derive-assets.mjs",

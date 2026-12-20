@@ -10,10 +10,11 @@ import { formatDate, isoDay } from '../lib/format';
 import { getDownloadFigure } from '../lib/download-figure';
 import { breadcrumbs, softwareApplication } from '../lib/structured-data';
 import { links } from '../data/site';
+import { androidApp } from '../data/android';
 
 const ctx = getDownloadContext();
 const downloadFigure = getDownloadFigure();
-const { latest, downloads } = ctx;
+const { latest, downloads, android } = ctx;
 const deb = downloads.linux.find((o) => o.format === 'deb');
 const appimage = downloads.linux.find((o) => o.format === 'appimage');
 const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
@@ -23,7 +24,7 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
   title="Download"
   description={
     latest
-      ? `Download animaEngine ${latest.version} for Linux (.deb, AppImage) or Windows (experimental installer and ZIP), with SHA-256 checksums and install steps.`
+      ? `Download animaEngine ${latest.version} for Linux (.deb, AppImage) or Windows (experimental installer and ZIP)${android ? ', or the early Android preview (APK)' : ''}, with SHA-256 checksums and install steps.`
       : 'Download animaEngine for Linux or Windows from GitHub Releases.'
   }
   jsonLd={[softwareApplication(latest), breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Download', path: '/download/' }])]}
@@ -36,6 +37,12 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
           and open source under the MIT licence. Files come straight from{' '}
           <a href={latest.url} rel="noopener noreferrer">GitHub Releases</a>
           {downloadFigure ? `, where they have been downloaded over ${downloadFigure.text} times.` : '.'}
+          {android && (
+            <>
+              {' '}
+              The Android app is an early preview, version {android.version}: <a href="#downloads-android">see below</a>.
+            </>
+          )}
         </p>
       ) : (
         <p>
@@ -50,7 +57,7 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
     <DownloadPicker ctx={ctx} />
 
     <section aria-labelledby="all-title">
-      <h2 id="all-title" class="block-title">All downloads{latest && ` for ${latest.version}`}</h2>
+      <h2 id="all-title" class="block-title">All downloads</h2>
       <div class="platform-list">
         {
           PLATFORM_OSES.map((os) => (
@@ -104,6 +111,91 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
           <p class="muted">
             Then open edit mode with the ⚙ button in the top-right corner, or <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>.
             The <a href="/docs/getting-started/">getting started guide</a> covers the rest.
+          </p>
+        </section>
+      )
+    }
+
+    {
+      android && (
+        <section class="guide" id="android-install" aria-labelledby="android-install-title">
+          <h2 id="android-install-title">Install the Android preview</h2>
+          <p class="muted">
+            animaEngine for Android {android.version} is an early, experimental preview. Try it if you are happy with that,
+            and tell us what goes wrong.
+          </p>
+
+          <h3>Before you install</h3>
+          <ul>
+            <li>You need Android {androidApp.minAndroid} or later, on a 64-bit phone, as almost every phone of recent years is.</li>
+            <li>
+              Your phone asks you to let your browser or file manager install apps. Allow it for this install. You can turn it
+              off again afterwards.
+            </li>
+            <li>Android or Google Play Protect may warn you that the app does not come from Google Play.</li>
+            <li>
+              Floating characters need a phone whose graphics draw with Vulkan. On other phones the app says so and they stay
+              off. The app and the live wallpaper work on every phone.
+            </li>
+          </ul>
+
+          <h3>Permissions</h3>
+          <p>The app asks only when you start something that needs it:</p>
+          <ul>
+            <li>
+              <strong>Display over other apps</strong>, for the floating characters and nothing else. The first time, the app
+              opens the page in Android’s settings where you turn it on.
+            </li>
+            <li>
+              <strong>Notifications</strong>, on Android 13 and later, when you start the floating characters. Their
+              notification has Pause and Stop; they float without it too.
+            </li>
+            <li>
+              <strong>Live wallpaper</strong>: Android shows its own preview, and changes your wallpaper only when you confirm
+              there.
+            </li>
+          </ul>
+          <p>
+            It has no access to the internet, and never to your files: a picture or video comes in only when you pick it in
+            Android’s file picker.
+          </p>
+
+          <h3>Check the file</h3>
+          <p>
+            Compare it with the two SHA-256 values above, or with its{' '}
+            <a href={android.checksumUrl} rel="noopener noreferrer">.sha256 file</a>. On a computer:
+          </p>
+          <pre class="code"><code>{`sha256sum -c ${android.fileName}.sha256
+# the signing certificate, with the Android SDK's build tools
+apksigner verify --print-certs ${android.fileName}`}</code></pre>
+
+          <h3>Good to know</h3>
+          <ul>
+            <li>
+              There are no automatic updates. The app has no access to the internet at all, so it cannot look for new versions:
+              come back to this page. A new version installs over the old one and keeps your scenes.
+            </li>
+            <li>Uninstalling deletes your scenes. Before you uninstall, save them with <em>Settings → Back up</em>.</li>
+            {androidApp.playSigning === 'own-key' ? (
+              <li>When animaEngine comes to Google Play, you can install it from there over this version, and your scenes stay.</li>
+            ) : (
+              <li>
+                To move to the Google Play version later: save your scenes with <em>Settings → Back up</em>, uninstall this
+                version, install the one from Google Play, then use <em>Settings → Restore</em>.
+              </li>
+            )}
+            <li>
+              The app collects nothing and sends nothing: see the <a href="/privacy/#android">privacy policy</a>.
+            </li>
+          </ul>
+
+          <h3>Something wrong?</h3>
+          <p>
+            In the app, open <em>Settings → Diagnostics</em> and tap <em>Copy</em>. Paste it into a{' '}
+            <a href={androidApp.links.newIssue} rel="noopener noreferrer">new issue on GitHub</a>, with what you did and what
+            happened. The diagnostics give the app’s version, the phone, its Android version, graphics and screen, the
+            language, the number of characters in the scene, and the app’s last errors. Read them before you send them: an
+            error may name one of your files.
           </p>
         </section>
       )
@@ -163,6 +255,18 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
 
   .guide pre {
     margin-bottom: var(--s-4);
+  }
+
+  .guide ul {
+    padding-left: 1.25em;
+  }
+
+  .guide li {
+    margin-bottom: var(--s-2);
+  }
+
+  .guide li::marker {
+    color: var(--mist);
   }
 
   .other-grid {

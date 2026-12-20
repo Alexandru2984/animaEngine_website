@@ -17,9 +17,11 @@ interface Props {
   kicker?: string;
   /** Element id for the checksum (the copy button targets it). */
   hashId?: string;
+  /** The empty template also holds the Android preview's warning and certificate. */
+  androidPreview?: boolean;
 }
 
-const { variant = 'download', option, alternatives = [], kicker = '', hashId = 'rec-hash' } = Astro.props;
+const { variant = 'download', option, alternatives = [], kicker = '', hashId = 'rec-hash', androidPreview = false } = Astro.props;
 const filled = option !== undefined;
 ---
 
@@ -32,6 +34,15 @@ const filled = option !== undefined;
     </div>
   ) : (
     <div class="rec">
+      {!filled && androidPreview && (
+        <p class="rec-warn" data-slot="warn-row">
+          <Icon name="alert" size={18} />
+          <span>
+            <strong data-slot="warn-title" /> <span data-slot="warn" />{' '}
+            <a href="#android-install">Read this before you install</a>.
+          </span>
+        </p>
+      )}
       <div class="rec-main">
         <p class="rec-kicker" data-slot="kicker">{kicker}</p>
         <h3 class="rec-title" data-slot="title">{option?.label}</h3>
@@ -49,7 +60,7 @@ const filled = option !== undefined;
       </div>
       {(!filled || option?.sha256) && (
         <div class="rec-hash" data-slot="hash-row">
-          <span class="rec-hash-label">SHA-256</span>
+          <span class="rec-hash-label" data-slot="hash-label">SHA-256</span>
           <code class="rec-hash-value" data-slot="hash" id={hashId}>
             {option?.sha256}
           </code>
@@ -57,6 +68,17 @@ const filled = option !== undefined;
             <Icon name="copy" size={16} />
             <span data-copy-text>Copy</span>
             <span class="visually-hidden">Copy the SHA-256 checksum</span>
+          </button>
+        </div>
+      )}
+      {!filled && androidPreview && (
+        <div class="rec-hash rec-cert" data-slot="cert-row">
+          <span class="rec-hash-label">Certificate SHA-256</span>
+          <code class="rec-hash-value" data-slot="cert" id={`${hashId}-cert`} />
+          <button class="copy" type="button" data-copy-target={`${hashId}-cert`} hidden>
+            <Icon name="copy" size={16} />
+            <span data-copy-text>Copy</span>
+            <span class="visually-hidden">Copy the SHA-256 of the signing certificate</span>
           </button>
         </div>
       )}
@@ -140,9 +162,32 @@ const filled = option !== undefined;
 
   .rec-hash,
   .rec-note,
-  .rec-alt {
+  .rec-alt,
+  .rec-warn {
     grid-column: 1 / -1;
     margin: 0;
+  }
+
+  /* The Android preview's warning, above the file and its button. */
+  .rec-warn {
+    display: flex;
+    gap: 10px;
+    color: var(--haze);
+  }
+
+  .rec-warn :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--star);
+  }
+
+  .rec-warn strong {
+    color: var(--moon);
+  }
+
+  .rec-hash + .rec-cert {
+    padding-top: 0;
+    border-top: 0;
   }
 
   .rec-hash {
@@ -225,6 +270,16 @@ const filled = option !== undefined;
   @media (max-width: 640px) {
     .rec {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The label above the digest, which then has the width it needs. */
+    .rec-hash {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .rec-hash-label {
+      flex-basis: 100%;
     }
 
     .rec-action {

@@ -18,6 +18,7 @@ everything else is plain files.
 - [Commands](#commands)
 - [Architecture](#architecture)
 - [Downloads and GitHub Releases](#downloads-and-github-releases)
+- [The Android preview](#the-android-preview)
 - [Automatic updates](#automatic-updates)
 - [When animaEngine releases a new version](#when-animaengine-releases-a-new-version)
 - [Download statistics](#download-statistics)
@@ -38,10 +39,10 @@ everything else is plain files.
 | `/` | Homepage: hero with a real recording, features, clip showcase, compatibility, architecture, download section |
 | `/features/` | Every shipped feature, grouped, plus the supported file formats |
 | `/showcase/` | The four product clips, the screenshots (with a lightbox) and the ten built-in characters in all their states |
-| `/download/` | Suggested download for the visitor's system, every file of the latest release with SHA-256, verify and install steps |
+| `/download/` | Suggested download for the visitor's system, every file of the latest release with SHA-256, verify and install steps, and the Android preview APK |
 | `/docs/` | Documentation landing page; guides under `/docs/<slug>/` |
 | `/changelog/` | Release notes of every GitHub release, newest first |
-| `/privacy/` | What the app and the website collect (nothing) |
+| `/privacy/` | What the apps and the website collect (nothing); `#android` is the Android app's privacy policy, which its Google Play listing links to, so the URL must not change |
 | `/404` | Custom not-found page (`dist/404.html`, served with status 404) |
 | `/sitemap.xml`, `/robots.txt` | For search engines |
 
@@ -83,6 +84,7 @@ range Worker; use `npm run preview` for a production-like run.
 | `npm run verify:dist` | Checks the built `dist/` (links, anchors, asset references, CSP compatibility, SEO tags, file-size limits) |
 | `npm run validate` | `check` + `test` + `build` + `verify:dist` — run before every deploy |
 | `npm run releases:sync` | Refresh release data from the GitHub Releases API |
+| `npm run android:preview -- <tag>` | Point the Android download at an Android release, after checking its APK (`--check`, `--clear`; see [The Android preview](#the-android-preview)) |
 | `npm run downloads:stats` | Print GitHub's download counts per release and platform (`--json` for machine-readable output) |
 | `npm run downloads:count` | Write the download figure the site shows to `src/data/download-count.json` (not committed) |
 | `npm run assets:derive` | Regenerate the derived files from `site-assets/` |
@@ -99,14 +101,17 @@ public/                 files served at fixed URLs: _headers, robots.txt, icons,
 site-assets/            original assets, never modified (see "Assets")
 scripts/                maintenance scripts (plain Node ESM, no TypeScript loader needed)
   sync-releases.mjs     GitHub Releases -> src/data/releases.json + src/content/changelog/
+  android-preview.mjs   an Android release -> src/data/android-preview.json
   derive-assets.mjs     site-assets -> public/ copies and 720p H.264 clips
   verify-dist.mjs       post-build checks
 src/
   content.config.ts     content collections: docs, changelog
   content/docs/         hand-written guides (Markdown)
   content/changelog/    release notes (generated — do not edit)
-  data/                 product facts: site.ts, features.ts, platforms.ts, architecture.ts, media.ts, releases.json
-  lib/                  logic: os-detect.ts, downloads.ts, releases.ts, release-manifest.js, …
+  data/                 product facts: site.ts, features.ts, platforms.ts, architecture.ts, media.ts, android.ts,
+                        releases.json, android-preview.json
+  lib/                  logic: os-detect.ts, downloads.ts, releases.ts, release-manifest.js, android-preview.ts,
+                        apk-signing.js, …
   components/           Astro components (one per UI piece)
   layouts/              BaseLayout (head, SEO, header, footer), DocsLayout
   pages/                one file per route
@@ -196,7 +201,7 @@ How files are matched to platforms (`src/lib/downloads.ts`):
 | `*.deb` | Linux | .deb package (suggested when the browser reveals a Debian-family distribution) |
 | `*windows*-setup.exe` | Windows | Installer (suggested on Windows) |
 | `*windows*.zip` | Windows | Portable ZIP |
-| `*.apk` | Android | Android package (none published yet) |
+| `*.apk` | — | Ignored in desktop releases: Android files come from [the Android app's repository](#the-android-preview) |
 | `SHA256SUMS*` | — | Checksum list, linked from the download page |
 
 `.rpm`, `.flatpak`, Linux `.tar.*`, `.msi`, `.dmg` and `.pkg` files, and `aarch64`/`arm64`
@@ -206,18 +211,63 @@ code changes. A file whose CPU architecture cannot be told from its name is not 
 The latest stable release is the highest semantic version that is not a pre-release
 and has at least one installable file. If there is none, the download page says so and
 links to GitHub Releases. A platform without a file in the release shows its status
-instead of a button: macOS "Not supported", Android "Coming soon" (on the maintainer's word:
-in testing, with no release or date). When a release carries an `.apk`, the Android card offers it
-automatically; change Android's status in `src/data/platforms.ts` and
-`src/lib/site-downloads.ts` at the same time.
+instead of a button: macOS "Not supported". Android has its own source, below: its card
+offers the preview APK, or says "Coming soon" when no preview is published.
 
 **OS detection** (`src/lib/os-detect.ts`) uses User-Agent Client Hints where the browser
 offers them (Chromium), including the CPU architecture, and falls back to the User-Agent
 string. Android, iOS/iPadOS (including iPads that report "Macintosh") and ChromeOS are
-told apart from desktop systems; Android visitors are told the Android version is coming soon,
-iOS and ChromeOS visitors that animaEngine is a desktop app. The result only chooses which file is suggested first;
+told apart from desktop systems; Android visitors are offered the preview APK, with its warning
+(or told the Android version is coming soon, when there is none), iOS and ChromeOS visitors where
+animaEngine runs. The result only chooses which file is suggested first;
 nothing is downloaded until the visitor clicks, and every file stays listed. Visitors can
 switch systems by hand.
+
+## The Android preview
+
+animaEngine for Android is a separate app, in its own repository:
+[Alexandru2984/animeEngine_android](https://github.com/Alexandru2984/animeEngine_android)
+("anime", not "anima"). Until it is on Google Play, the site offers its preview APK: the
+build for 64-bit phones (`arm64-v8a`), signed by the owner, attached to a GitHub
+pre-release tagged `android-v<version>` in that repository. The site never hosts it.
+
+The download comes from one small entry, `src/data/android-preview.json`, rather than
+from the release sync:
+
+- the sync reads the desktop's releases, runs unattended every six hours and skips
+  pre-releases; Android previews are pre-releases, and each one should reach the site
+  only when someone has decided it should;
+- the page shows the signing certificate's SHA-256, which GitHub's API does not give.
+
+`npm run android:preview -- android-v0.1.0-alpha.1` fills the entry. It reads that
+release through the GitHub API and requires exactly one `*-arm64-v8a.apk` with its
+`.sha256` beside it. It downloads both, and the APK's SHA-256 must match the `.sha256`
+file and GitHub's own `digest` of the upload. It reads the certificate from the APK's
+v2/v3 signature (`src/lib/apk-signing.js`), so the digest on the page is always the
+certificate of the file people download. The certificate's subject (a name and a place)
+is never read. On any mismatch it writes nothing.
+`--dry-run` shows the entry without writing it; `--check` compares the committed entry
+with GitHub again; `--clear` sets `preview` to `null`, and the site goes back to
+"Coming soon" for Android. The build validates the entry (`src/lib/android-preview.ts`):
+links must be files of that release in the Android repository.
+
+The words come from the Android repository (`docs/android/site-download.md`,
+`privacy-policy.md`, `README.md`) and live in `src/data/android.ts`,
+`src/lib/site-downloads.ts` (the warning shown before every Android download button),
+`src/pages/download.astro` (`#android-install`: before you install, permissions, checking
+the file, good to know, problems) and `src/pages/privacy.astro` (`#android`).
+`androidApp.playSigning` in `src/data/android.ts` chooses the sentence about moving to
+Google Play: `'own-key'` if Google Play signs with the key that signs the website's APK,
+`'google-key'` if Google made its own.
+
+For a new Android preview:
+
+1. In the Android repository, the owner tags the release, builds and signs the APK with
+   `scripts/android-site-apk.sh` and publishes the pre-release with the APK and its
+   `.sha256` (its `docs/android/release.md`).
+2. Here: `npm run android:preview -- android-v<version>`, check `git diff`, then
+   `npm run validate` and look at `/download/` with `npm run preview`.
+3. Review the hand-written text above against the release, then commit and push.
 
 ## Automatic updates
 
@@ -426,7 +476,8 @@ npm run validate
 
 - **Unit tests** (`tests/`, Vitest): OS detection from real User-Agent strings and client
   hints, including failing or hanging hint lookups; asset classification with the real
-  1.5.1 file names and future formats; latest-stable selection; the suggestion for every
+  1.5.1 file names and future formats; reading signing certificates out of an APK's
+  signing block, and the Android preview entry's validation; latest-stable selection; the suggestion for every
   kind of system (Linux, Debian-family, Fedora, Windows, macOS, ARM, phones, unknown, no
   release); SHA-256 list parsing and digest cross-checks; manifest normalisation and schema
   validation; release-notes processing; the range Worker's parsing and responses; and

@@ -45,7 +45,7 @@ const ledgeCast: CastMember[] = [
           written in Rust, free and open source.
         </p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/download/" data-os-cta>
+          <a class="btn btn-primary" href="/download/" data-os-cta data-android-preview={ctx.android ? '' : undefined}>
             <Icon name="download" />
             <span data-os-cta-label>Download</span>
           </a>
@@ -56,6 +56,7 @@ const ledgeCast: CastMember[] = [
         </div>
         <p class="hero-meta">
           {version ? `Version ${version} for Linux. Windows is new and experimental.` : 'For Linux. Windows is new and experimental.'}
+          {ctx.android && ' Android is an early preview.'}
           {downloads && <span data-downloads-floor={downloads.floor}> Downloaded over {downloads.text} times.</span>}
         </p>
         <p class="hero-note" data-os-cta-note hidden></p>
@@ -129,7 +130,7 @@ const ledgeCast: CastMember[] = [
             }
           </p>
           <div class="btn-row">
-            <a class="btn btn-primary" href="/download/" data-os-cta>
+            <a class="btn btn-primary" href="/download/" data-os-cta data-android-preview={ctx.android ? '' : undefined}>
               <Icon name="download" />
               <span data-os-cta-label>Download</span>
             </a>

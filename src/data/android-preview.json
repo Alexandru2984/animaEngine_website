@@ -1,0 +1,17 @@
+{
+  "$comment": "Written by scripts/android-preview.mjs from the Android app's GitHub release. Do not edit by hand.",
+  "repository": "Alexandru2984/animeEngine_android",
+  "preview": {
+    "tag": "android-v0.1.0-alpha.1",
+    "version": "0.1.0-alpha.1",
+    "publishedAt": "2026-12-20T14:11:56Z",
+    "prerelease": true,
+    "releaseUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/tag/android-v0.1.0-alpha.1",
+    "fileName": "animaengine-0.1.0-alpha.1-arm64-v8a.apk",
+    "url": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.1/animaengine-0.1.0-alpha.1-arm64-v8a.apk",
+    "checksumUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.1/animaengine-0.1.0-alpha.1-arm64-v8a.apk.sha256",
+    "size": 12441372,
+    "sha256": "3562513ed49d743eda9c58e8ddc7a4281157960a14cd6d2e9b746f618ae0c89e",
+    "certificateSha256": "1fb32259dfb959a8a1b8fb91df502561e819b3c2e7d4373c55f34df759d199bc"
+  }
+}

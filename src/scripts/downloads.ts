@@ -47,13 +47,24 @@ function renderDownload(
   if (!node) return null;
   const option: DownloadOption = rec.primary;
   const osName = payload.os[rec.os].name;
+  // Android's file is the preview APK, with its own version and warning.
+  const android = rec.os === 'android' ? payload.android : null;
 
-  setText(node, 'kicker', `animaEngine ${payload.version ?? ''} for ${osName}`.replace(/\s+/g, ' '));
+  setText(node, 'kicker', `animaEngine ${android?.version ?? payload.version ?? ''} for ${osName}`.replace(/\s+/g, ' '));
+  if (android) {
+    setText(node, 'warn-title', 'An early, experimental preview.');
+    setText(node, 'warn', android.warning);
+    setText(node, 'cert', android.certificateSha256);
+    setText(node, 'hash-label', 'File SHA-256');
+  } else {
+    slot(node, 'warn-row')?.remove();
+    slot(node, 'cert-row')?.remove();
+  }
   setText(node, 'title', option.label);
   setText(node, 'summary', option.summary);
   setText(node, 'file', option.fileName);
   setText(node, 'meta', `, ${ARCH_LABELS[option.arch]}`);
-  setText(node, 'button', `Download ${option.label}`);
+  setText(node, 'button', android ? 'Download the APK' : `Download ${option.label}`);
   setText(node, 'size', formatBytes(option.size));
   const anchor = slot(node, 'link') as HTMLAnchorElement | null;
   if (anchor) anchor.href = option.url;
@@ -122,12 +133,19 @@ function renderPicker(picker: HTMLElement, payload: PickerPayload, detection: De
       link(payload.releasesUrl, 'All releases', 'btn btn-small btn-ghost'),
     ]);
   } else if (rec.kind === 'not-desktop') {
-    node = renderMessage(
-      picker,
-      'animaEngine is a desktop app',
-      `It runs on Linux and, experimentally, on Windows — not on ${OS_NAMES[rec.os]}. Open this page on your computer, or choose a system below.`,
-      [],
-    );
+    node = payload.android
+      ? renderMessage(
+          picker,
+          `animaEngine does not run on ${OS_NAMES[rec.os]}`,
+          'It runs on Linux, experimentally on Windows, and as an early preview on Android phones. Open this page on one of those, or choose a system below.',
+          [],
+        )
+      : renderMessage(
+          picker,
+          'animaEngine is a desktop app',
+          `It runs on Linux and, experimentally, on Windows — not on ${OS_NAMES[rec.os]}. Open this page on your computer, or choose a system below.`,
+          [],
+        );
   } else {
     node = renderMessage(picker, 'Choose your system', 'Pick a system below to see the matching file.', []);
   }
@@ -151,7 +169,10 @@ function markPlatformCards(detection: Detection) {
 }
 
 function labelCallToActions(detection: Detection) {
-  if (detection.os === 'linux' || detection.os === 'windows') {
+  // Pages mark their call to action with data-android-preview while an
+  // Android preview is published.
+  const androidPreview = detection.os === 'android' && document.querySelector('[data-os-cta][data-android-preview]') !== null;
+  if (detection.os === 'linux' || detection.os === 'windows' || androidPreview) {
     for (const label of document.querySelectorAll<HTMLElement>('[data-os-cta-label]')) {
       label.textContent = `Download for ${OS_NAMES[detection.os]}`;
     }
@@ -161,7 +182,9 @@ function labelCallToActions(detection: Detection) {
       ? 'The Windows build is new and experimental: tested under Wine so far, not signed yet.'
       : detection.os === 'macos'
         ? 'animaEngine runs on Linux and, experimentally, Windows. macOS is not supported.'
-        : null;
+        : androidPreview
+          ? 'The Android app is not on Google Play yet: the download page has the APK, and what to know before you install it.'
+          : null;
   if (!note) return;
   for (const el of document.querySelectorAll<HTMLElement>('[data-os-cta-note]')) {
     el.textContent = note;

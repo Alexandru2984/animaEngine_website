@@ -2,19 +2,30 @@
  * Where animaEngine runs, and how well. Source: README.md ("Wayland",
  * "Windows"), docs/faq.md ("Known problems"), ROADMAP.md ("Non-goals",
  * "Candidates for 1.6"), docs/porting-windows.md. Status describes 1.5.x.
- * Android is coming soon, on the maintainer's word (December 2026): a build
- * exists and is being tested; it has no release and no date.
+ * Android is a separate app (src/data/android.ts): a preview while
+ * src/data/android-preview.json names an APK, and "coming soon" otherwise.
  *
  * A platform is listed as supported only when the project says so; a logo or
  * a build target alone is not support.
  */
 
-export type SupportStatus = 'stable' | 'opt-in' | 'experimental' | 'coming-soon' | 'not-published' | 'unsupported';
+import { getAndroidPreview } from '../lib/android-preview';
+import { androidApp } from './android';
+
+export type SupportStatus =
+  | 'stable'
+  | 'opt-in'
+  | 'experimental'
+  | 'preview'
+  | 'coming-soon'
+  | 'not-published'
+  | 'unsupported';
 
 export const STATUS_LABELS: Record<SupportStatus, string> = {
   stable: 'Stable',
   'opt-in': 'Opt-in',
   experimental: 'Experimental',
+  preview: 'Preview',
   'coming-soon': 'Coming soon',
   'not-published': 'Build it yourself',
   unsupported: 'Not supported',
@@ -27,6 +38,25 @@ export interface PlatformRow {
   status: SupportStatus;
   notes: string;
 }
+
+const androidPreview = getAndroidPreview();
+
+const androidRow: PlatformRow = androidPreview
+  ? {
+      id: 'android',
+      name: 'Android',
+      detail: `Preview ${androidPreview.version}, 64-bit phones with Android ${androidApp.minAndroid} or later`,
+      status: 'preview',
+      notes:
+        'A separate app with the same engine, characters and scenes: in the app, as a live wallpaper, or floating over other apps. An early, experimental preview, not on Google Play yet. Floating characters need a phone with Vulkan graphics.',
+    }
+  : {
+      id: 'android',
+      name: 'Android',
+      detail: 'In testing',
+      status: 'coming-soon',
+      notes: 'An Android version is being tested and will be published once it is ready. There is no date yet.',
+    };
 
 export const environments: PlatformRow[] = [
   {
@@ -60,13 +90,7 @@ export const environments: PlatformRow[] = [
     notes:
       'Built and tested under Wine so far, not yet on a real Windows machine. The files are not signed yet, so SmartScreen asks before running them. Reports are very welcome.',
   },
-  {
-    id: 'android',
-    name: 'Android',
-    detail: 'In testing',
-    status: 'coming-soon',
-    notes: 'An Android version is being tested and will be published once it is ready. There is no date yet.',
-  },
+  androidRow,
   {
     id: 'macos',
     name: 'macOS',

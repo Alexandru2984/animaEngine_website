@@ -2,19 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { links } from '../data/site';
+import { androidApp } from '../data/android';
+import { formatDate } from '../lib/format';
 ---
 
 <BaseLayout
   title="Privacy"
-  description="animaEngine collects nothing: the app makes no network connection, and this website sets no cookies and runs no analytics."
+  description="animaEngine collects nothing: the desktop and Android apps make no network connection, and this website sets no cookies and runs no analytics."
 >
   <PageHeader title="Nothing to collect" narrow>
-    <p>Neither the app nor this website gathers information about you.</p>
+    <p>Neither the apps nor this website gathers information about you.</p>
   </PageHeader>
 
   <div class="container container-narrow body">
     <div class="prose">
-    <h2>The app</h2>
+    <h2 id="desktop">The desktop app</h2>
     <p>
       <strong>animaEngine makes no network connection of any kind</strong>: no telemetry, no crash reporting, no update
       checks, no accounts, no advertising. Nothing about you, your computer or what is on your screen leaves it.
@@ -34,6 +36,64 @@ import { links } from '../data/site';
       nowhere; it goes only where you paste it.
     </p>
 
+    <h2 id="android">The Android app</h2>
+    <p class="effective">
+      The privacy policy of {androidApp.name} (<code>{androidApp.packageName}</code>), effective
+      <time datetime={androidApp.privacyEffective}>{formatDate(androidApp.privacyEffective)}</time>.
+    </p>
+    <p>The app shows animated characters in the app, as a live wallpaper, and over other apps.</p>
+
+    <h3>What the app collects</h3>
+    <p>
+      <strong>Nothing.</strong> The app has no account and no analytics, and does not report crashes or usage. It carries
+      no advertising and no third-party code that collects data.
+    </p>
+
+    <h3>Network</h3>
+    <p>
+      The app cannot reach the internet: it does not ask Android for internet access, so it cannot send or receive anything
+      over a network.
+    </p>
+
+    <h3>Your files</h3>
+    <p>
+      Your scenes, settings and the pictures you import stay on your device, in the app’s own storage, which other apps
+      cannot read. The app reads a file of yours only when you pick it in Android’s file picker. It writes one only when
+      you choose where, when you export a scene or make a backup. Uninstalling the app deletes what it stored.
+    </p>
+    <p>
+      The <em>Diagnostics</em> screen in Settings shows the app’s and the device’s versions and what the graphics engine is
+      doing. It stays on the phone. If you tap <em>Copy</em>, the text goes to the clipboard, and you decide where to paste
+      it.
+    </p>
+
+    <h3>Permissions</h3>
+    <ul>
+      <li>
+        <strong>Display over other apps.</strong> Used only to show the floating characters, and only after you allow it in
+        Android’s settings.
+      </li>
+      <li>
+        <strong>Notifications, and a foreground service.</strong> While the floating characters are shown, Android requires
+        a notification. From it you can pause or stop them.
+      </li>
+      <li>
+        <strong>Live wallpaper.</strong> Android lets you set the app as your wallpaper; the app does not change your
+        wallpaper by itself.
+      </li>
+    </ul>
+
+    <h3>Children</h3>
+    <p>The app collects nothing from anyone, children included.</p>
+
+    <h3>Changes</h3>
+    <p>A new version of this policy will be published at this address, with its date.</p>
+
+    <h3>Contact</h3>
+    <p>
+      Questions: <a href={androidApp.links.issues} rel="noopener noreferrer">open an issue</a> in the app’s repository.
+    </p>
+
     <h2>This website</h2>
     <p>
       The site itself sets no cookies, stores nothing in your browser, runs no analytics or advertising, and loads nothing
@@ -51,8 +111,9 @@ import { links } from '../data/site';
 
     <h2>Contact</h2>
     <p>
-      Questions about privacy: <a href={links.issues} rel="noopener noreferrer">open an issue</a>, or, for a security
-      problem, follow the <a href={links.security} rel="noopener noreferrer">security policy</a>.
+      Questions about privacy: <a href={links.issues} rel="noopener noreferrer">open an issue</a> (for the Android app,
+      in <a href={androidApp.links.issues} rel="noopener noreferrer">its repository</a>), or, for a security problem,
+      follow the <a href={links.security} rel="noopener noreferrer">security policy</a>.
     </p>
     </div>
   </div>
@@ -61,5 +122,10 @@ import { links } from '../data/site';
 <style>
   .body {
     padding-bottom: clamp(64px, 9vw, 120px);
+  }
+
+  .effective {
+    color: var(--haze);
+    font-size: var(--t-sm);
   }
 </style>

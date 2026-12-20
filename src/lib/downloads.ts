@@ -172,7 +172,7 @@ export type Recommendation =
       /** Set when the visitor's CPU has no matching build. */
       archMismatch: DetectedArch | null;
     }
-  /** A listed system with no package in the release (macOS, Android today). */
+  /** A listed system with no package to offer (macOS; Android with no preview). */
   | { kind: 'unavailable'; os: PlatformOS }
   /** iOS, ChromeOS: not a system animaEngine runs on or plans for. */
   | { kind: 'not-desktop'; os: Detection['os'] }
@@ -203,7 +203,10 @@ function preferredFormats(os: PlatformOS, detection: Pick<Detection, 'linuxFamil
  * the visitor's own choice of platform.
  */
 export function recommend(downloads: DownloadsByOS, detection: Detection): Recommendation {
-  const { os, arch } = detection;
+  const { os } = detection;
+  // Browsers do not tell a phone's processor, and a computer's visitor who
+  // picks Android is choosing for a phone, not for this computer.
+  const arch = os === 'android' ? 'unknown' : detection.arch;
   if (os === 'unknown') return { kind: 'unknown' };
   if (!isPlatformOS(os)) return { kind: 'not-desktop', os };
 
