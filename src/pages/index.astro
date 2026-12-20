@@ -209,7 +209,8 @@ const ledgeCast: CastMember[] = [
     left: 0;
     right: 0;
     bottom: var(--s-4);
-    margin: 0;
+    /* Block margins only: .container centres it with its inline margins. */
+    margin-block: 0;
     display: flex;
     justify-content: flex-end;
     pointer-events: none;
