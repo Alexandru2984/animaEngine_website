@@ -52,14 +52,15 @@ source of each data file is noted at its top.
 
 ## Requirements
 
-- **Node.js 22.22 or newer** and npm. Development only — production needs no Node.
+- **Node.js 22.23.4 or newer** and npm. Development only — production needs no Node.
+  The `nodejs` package of a distribution may be older (Ubuntu's is 22.22): install a
+  current Node 22 another way, for example with nvm.
 - **Optional:** `ffmpeg` (with libx264), only to regenerate the derived clips
   (`npm run assets:derive`). A normal build does not need it.
 - **For deploying:** a Cloudflare account with access to the `animaengine.eu` zone.
 
-Astro is pinned to **7.4.1**, the newest release whose `engines` accept Node 22.22.
-Astro 7.4.2 and later require Node 22.23.4 or newer; after upgrading Node, run
-`npm install astro@^7.4` to move to the latest 7.4.x.
+Astro is pinned to an exact version, **7.4.14**, and moved on deliberately. Since 7.4.2
+it requires Node 22.23.4 or newer; the GitHub Actions deploy installs the latest Node 22.
 
 ## Getting started
 

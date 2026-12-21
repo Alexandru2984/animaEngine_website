@@ -5,7 +5,7 @@
   "description": "The official website of animaEngine, served as static files from Cloudflare Workers Static Assets.",
   "type": "module",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
@@ -28,7 +28,7 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "astro": "7.4.1"
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
