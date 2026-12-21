@@ -7,6 +7,9 @@
 export const REPO = 'https://github.com/Alexandru2984/animaEngine';
 const BLOB = `${REPO}/blob/main`;
 
+/** Forwarded by Cloudflare Email Routing to the maintainer's mailbox. */
+export const EMAIL = 'support@animaengine.eu';
+
 export const site = {
   name: 'animaEngine',
   url: 'https://animaengine.eu',
@@ -24,6 +27,7 @@ export const links = {
   releases: `${REPO}/releases`,
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new/choose`,
+  email: `mailto:${EMAIL}`,
   readme: `${BLOB}/README.md`,
   changelogFile: `${BLOB}/CHANGELOG.md`,
   contributing: `${BLOB}/CONTRIBUTING.md`,
@@ -74,7 +78,8 @@ export const footerNav: { title: string; items: Array<NavItem & { external?: boo
     items: [
       { href: '/docs/', label: 'Documentation' },
       { href: '/docs/faq/', label: 'FAQ & known problems' },
-      { href: links.newIssue, label: 'Report a problem', external: true },
+      { href: links.newIssue, label: 'Report a problem on GitHub', external: true },
+      { href: links.email, label: EMAIL },
       { href: links.security, label: 'Security policy', external: true },
     ],
   },

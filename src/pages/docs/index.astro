@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
-import { links } from '../../data/site';
+import { EMAIL, links } from '../../data/site';
 import { breadcrumbs } from '../../lib/structured-data';
 
 const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
@@ -68,7 +68,7 @@ const reference = [
         <Icon name="info" size={18} />
         <span>
           Stuck? Read the <a href="/docs/faq/">FAQ</a>, then <a href={links.newIssue} rel="noopener noreferrer">open an issue</a>
-          with the diagnostic report from <em>Appearance → About</em>.
+          or email <a href={links.email}>{EMAIL}</a> with the diagnostic report from <em>Appearance → About</em>.
         </span>
       </p>
     </section>

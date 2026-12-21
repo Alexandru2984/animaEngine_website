@@ -9,7 +9,7 @@ import { PLATFORM_OSES } from '../lib/downloads';
 import { formatDate, isoDay } from '../lib/format';
 import { getDownloadFigure } from '../lib/download-figure';
 import { breadcrumbs, softwareApplication } from '../lib/structured-data';
-import { links } from '../data/site';
+import { EMAIL, links } from '../data/site';
 import { androidApp } from '../data/android';
 
 const ctx = getDownloadContext();
@@ -192,8 +192,8 @@ apksigner verify --print-certs ${android.fileName}`}</code></pre>
           <h3>Something wrong?</h3>
           <p>
             In the app, open <em>Settings → Diagnostics</em> and tap <em>Copy</em>. Paste it into a{' '}
-            <a href={androidApp.links.newIssue} rel="noopener noreferrer">new issue on GitHub</a>, with what you did and what
-            happened. The diagnostics give the app’s version, the phone, its Android version, graphics and screen, the
+            <a href={androidApp.links.newIssue} rel="noopener noreferrer">new issue on GitHub</a> or an email to{' '}
+            <a href={links.email}>{EMAIL}</a>, with what you did and what happened. The diagnostics give the app’s version, the phone, its Android version, graphics and screen, the
             language, the number of characters in the scene, and the app’s last errors. Read them before you send them: an
             error may name one of your files.
           </p>
