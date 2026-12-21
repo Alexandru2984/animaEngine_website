@@ -34,5 +34,5 @@ export const androidApp = {
    */
   playSigning: 'own-key' as 'own-key' | 'google-key',
   /** The Android privacy policy's date (privacy-policy.md). */
-  privacyEffective: '2026-12-13',
+  privacyEffective: '2026-12-21',
 } as const;
