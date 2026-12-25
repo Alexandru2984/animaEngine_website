@@ -1,7 +1,7 @@
 /**
  * Product facts and links used across the site. Every claim here comes from
  * the animaEngine repository (README.md, docs/, ROADMAP.md, LICENSE) as of
- * release 1.5.1; update it together with the app.
+ * release 1.7.0; update it together with the app.
  */
 
 export const REPO = 'https://github.com/Alexandru2984/animaEngine';

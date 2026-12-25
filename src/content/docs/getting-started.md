@@ -2,7 +2,7 @@
 title: Getting started
 description: Edit mode, adding characters, everyday actions and the supported file formats.
 order: 2
-checkedAgainst: '1.5.1'
+checkedAgainst: '1.7.0'
 sources:
   - label: README.md — Daily use, Supported assets
     url: https://github.com/Alexandru2984/animaEngine/blob/main/README.md#daily-use

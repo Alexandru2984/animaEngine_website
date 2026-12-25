@@ -2,7 +2,7 @@
 title: FAQ and known problems
 description: Answers to the questions people ask most about animaEngine, the problems known today, and how to remove it.
 order: 5
-checkedAgainst: '1.5.1'
+checkedAgainst: '1.7.0'
 sources:
   - label: docs/faq.md
     url: https://github.com/Alexandru2984/animaEngine/blob/main/docs/faq.md

@@ -2,14 +2,14 @@
 title: Linux desktops and Wayland
 description: The default X11/XWayland backend, the opt-in native Wayland backend for wlroots compositors, and what each supports.
 order: 4
-checkedAgainst: '1.5.1'
+checkedAgainst: '1.7.0'
 sources:
   - label: README.md — Wayland
     url: https://github.com/Alexandru2984/animaEngine/blob/main/README.md#wayland
   - label: docs/wayland.md
     url: https://github.com/Alexandru2984/animaEngine/blob/main/docs/wayland.md
-  - label: docs/faq.md — Known problems
-    url: https://github.com/Alexandru2984/animaEngine/blob/main/docs/faq.md#known-problems
+  - label: docs/faq.md
+    url: https://github.com/Alexandru2984/animaEngine/blob/main/docs/faq.md
 ---
 
 ## Two backends
@@ -54,4 +54,6 @@ On GNOME and KDE under Wayland, global shortcuts go through the desktop's shortc
 
 ## Laptops with two GPUs
 
-The app draws on the integrated GPU and leaves an NVIDIA GPU asleep, which saves battery and seconds at start and quit. `prime-run anima-engine`, or the desktop's "Launch using Discrete Graphics Card", makes it draw on the NVIDIA GPU instead.
+The app draws on the integrated GPU and leaves an NVIDIA GPU asleep, which saves battery and seconds at start and quit. `prime-run anima-engine`, or the desktop's "Launch using Discrete Graphics Card", makes it draw on the NVIDIA GPU instead, where that GPU can draw it see-through.
+
+Under X11 and XWayland it cannot: NVIDIA's Vulkan driver offers only an opaque surface there, so the app stays on the integrated GPU and says so in its log. On a machine whose only GPU is NVIDIA, the app draws on the CPU through Mesa's Vulkan driver, llvmpipe (the `mesa-vulkan-drivers` package; the Flatpak has it), which works but costs more.

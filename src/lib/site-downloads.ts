@@ -36,7 +36,7 @@ export const OS_INFO: Record<PlatformOS, OSInfo> = {
     statusLabel: STATUS_LABELS.experimental,
     note:
       environments.find((e) => e.id === 'windows')?.notes ??
-      'New in 1.5 and tested under Wine only so far. The files are not signed yet.',
+      'A preview, tested under Wine only so far. The files are not signed yet.',
   },
   android: {
     name: 'Android',

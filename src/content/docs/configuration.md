@@ -2,7 +2,7 @@
 title: Configuration
 description: Where animaEngine keeps its settings, how hot reload works, and the environment variables it reads.
 order: 3
-checkedAgainst: '1.5.1'
+checkedAgainst: '1.7.0'
 sources:
   - label: README.md — Configuration
     url: https://github.com/Alexandru2984/animaEngine/blob/main/README.md#configuration

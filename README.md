@@ -48,7 +48,7 @@ everything else is plain files.
 | `/sitemap.xml`, `/robots.txt` | For search engines |
 
 All public content is in English. Every product claim comes from the animaEngine
-repository (README, `docs/`, `ROADMAP.md`, release notes) as of release 1.5.1; the
+repository (README, `docs/`, `ROADMAP.md`, release notes) as of release 1.7.0; the
 source of each data file is noted at its top.
 
 ## Requirements
@@ -358,7 +358,8 @@ version numbers and changelog update by themselves. By hand:
    - `src/lib/site-downloads.ts` (`OS_INFO`) — per-platform notes on the download page;
    - `src/content/docs/*.md` — commands that name a version (installation guide) and
      `checkedAgainst` in each page's front matter;
-   - the "1.5.1" mentions in `src/pages/features.astro` and `src/pages/docs/index.astro`.
+   - the release named in `src/pages/docs/index.astro` ("checked against") and in
+     `src/data/site.ts`.
 4. Commit and push (the workflow deploys), or `npm run deploy` by hand.
 
 The download page, the homepage download section, the version shown in the hero and

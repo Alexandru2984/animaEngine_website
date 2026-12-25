@@ -1,6 +1,7 @@
 /**
  * Feature content, grouped. Source: README.md "What it does", the press text
- * (site-assets/press/texts/en.md) and docs/release-notes/v1.5.0.md / v1.5.1.md.
+ * (site-assets/press/texts/en.md), docs/release-notes/v1.5.0.md to v1.7.0.md
+ * and docs/accessibility.md, as of 1.7.0.
  * Only shipped, documented behaviour belongs here.
  */
 import type { Clip } from './media';
@@ -168,9 +169,10 @@ export const featureSections: FeatureSection[] = [
     title: 'Accessibility and languages',
     intro: 'Built to be used by everyone, with or without a mouse.',
     items: [
-      { title: 'Screen readers', text: 'Orca and other AT-SPI screen readers can read and operate the settings on both Linux backends.' },
-      { title: 'Without a mouse', text: 'Shift+F10 or the Menu key opens a character’s menu, Ctrl+A selects every character, N steps through them, and Tab moves through the panel.' },
-      { title: 'Themes', text: 'Dark and Light, plus high-contrast versions of both that meet WCAG AAA, switchable without a restart.' },
+      { title: 'Screen readers', text: 'Orca and other AT-SPI screen readers can read and operate the settings on both Linux backends. Every control in every settings tab has a name, checked by a test on every change.' },
+      { title: 'Without a mouse', text: 'Tab reaches every control in the settings, and a ring always shows where the focus is. Shift+F10 or the Menu key opens a character’s menu, Ctrl+A selects every character and N steps through them.' },
+      { title: 'Themes', text: 'Dark and Light, plus high-contrast versions of both that meet WCAG AAA, switchable without a restart. Text and outlines hold WCAG’s contrast through the see-through panel, whatever the desktop behind it.' },
+      { title: 'Less motion', text: 'Reduce motion stops the characters’ bobbing, throws and little effects, and applies too when GNOME, KDE or Windows asks for less motion. No built-in character flashes: a test checks every frame against WCAG’s limit.' },
       { title: 'Ten languages', text: 'English, Română, Español, Deutsch, Français, Italiano, Português (BR), Polski, Nederlands and 日本語, detected from LANG and switchable in Appearance.' },
     ],
   },
@@ -180,7 +182,7 @@ export const featureSections: FeatureSection[] = [
     intro: 'A program that runs from login to shutdown should be trustworthy.',
     items: [
       { title: 'Zero network calls', text: 'No telemetry, no crash reporting, no update checks, no accounts. The diagnostic report goes only to your clipboard.' },
-      { title: 'Bounded loaders', text: 'Files are refused above 4096 pixels a side or 256 MB once decoded, and video is kept to its first 600 frames, so a malicious file cannot exhaust memory.' },
+      { title: 'Bounded loaders', text: 'Files are refused above 4096 pixels a side or 256 MB once decoded, and video is kept to its first 600 frames. Crafted videos, sounds, pictures, backups and Shimeji packs, many found by fuzzing, are refused instead of taking the app down.' },
       { title: 'Atomic writes', text: 'Config and cache are written atomically, so a crash cannot corrupt either; after one, `anima-engine --recover` restores the last scene.' },
       { title: 'Stable formats', text: 'Configs written by any 1.x release keep every value, and the stability policy lists what stays put across releases.' },
     ],

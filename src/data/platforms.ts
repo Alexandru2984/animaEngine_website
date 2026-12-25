@@ -1,7 +1,7 @@
 /**
  * Where animaEngine runs, and how well. Source: README.md ("Wayland",
  * "Windows"), docs/faq.md ("Known problems"), ROADMAP.md ("Non-goals",
- * "Candidates for 1.6"), docs/porting-windows.md. Status describes 1.5.x.
+ * "Candidates for 1.8"), docs/porting-windows.md. Status describes 1.7.0.
  * Android is a separate app (src/data/android.ts): a preview while
  * src/data/android-preview.json names an APK, and "coming soon" otherwise.
  *
@@ -85,7 +85,7 @@ export const environments: PlatformRow[] = [
   {
     id: 'windows',
     name: 'Windows',
-    detail: 'x86_64, installer or portable ZIP, new in 1.5',
+    detail: 'x86_64, installer or portable ZIP, a preview since 1.5',
     status: 'experimental',
     notes:
       'Built and tested under Wine so far, not yet on a real Windows machine. The files are not signed yet, so SmartScreen asks before running them. Reports are very welcome.',

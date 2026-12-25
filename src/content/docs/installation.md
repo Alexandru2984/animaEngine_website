@@ -2,7 +2,7 @@
 title: Installation
 description: Install animaEngine from a release package on Linux or Windows, check the download, or build it from source.
 order: 1
-checkedAgainst: '1.5.1'
+checkedAgainst: '1.7.0'
 sources:
   - label: README.md — Install
     url: https://github.com/Alexandru2984/animaEngine/blob/main/README.md#install
@@ -19,9 +19,9 @@ Every [GitHub release](https://github.com/Alexandru2984/animaEngine/releases) ca
 Compare the file with the release's checksum list before you run it. GitHub also attests where each file was built.
 
 ```bash
-sha256sum -c --ignore-missing SHA256SUMS-v1.5.1.txt
+sha256sum -c --ignore-missing SHA256SUMS-v1.7.0.txt
 # gh 2.49 or newer — a distribution's may be older: cli.github.com
-gh attestation verify anima-engine_1.5.1-1_amd64.deb --repo Alexandru2984/animaEngine
+gh attestation verify anima-engine_1.7.0-1_amd64.deb --repo Alexandru2984/animaEngine
 ```
 
 ## Linux
@@ -29,7 +29,7 @@ gh attestation verify anima-engine_1.5.1-1_amd64.deb --repo Alexandru2984/animaE
 ### Debian and Ubuntu (.deb)
 
 ```bash
-sudo apt install ./anima-engine_1.5.1-1_amd64.deb
+sudo apt install ./anima-engine_1.7.0-1_amd64.deb
 ```
 
 To remove it again: `sudo apt remove anima-engine`.
@@ -37,8 +37,8 @@ To remove it again: `sudo apt remove anima-engine`.
 ### AppImage (most distributions)
 
 ```bash
-chmod +x animaEngine-1.5.1-x86_64.AppImage
-./animaEngine-1.5.1-x86_64.AppImage
+chmod +x animaEngine-1.7.0-x86_64.AppImage
+./animaEngine-1.7.0-x86_64.AppImage
 ```
 
 To remove it, delete the file.
@@ -65,7 +65,7 @@ From 1.5, each release also carries a Windows installer and a portable ZIP, both
 - The **installer** needs no administrator rights, installs for you alone and is removed from *Settings → Apps*.
 - The **ZIP** runs from any folder.
 
-Neither is signed yet, so SmartScreen asks before running them: choose *More info → Run anyway* once you have checked the download. Windows support is new and has so far been tested under Wine only, not on a real Windows machine — [reports are very welcome](https://github.com/Alexandru2984/animaEngine/issues/new/choose).
+Neither is signed yet, so SmartScreen asks before running them: choose *More info → Run anyway* once you have checked the download. Windows support is a preview, so far tested under Wine only, not on a real Windows machine — [reports are very welcome](https://github.com/Alexandru2984/animaEngine/issues/new/choose).
 
 ## macOS
 
