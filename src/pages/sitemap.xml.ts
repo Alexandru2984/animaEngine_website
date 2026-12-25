@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
  * /sitemap.xml, built at compile time. No <lastmod>: the site has no reliable
  * per-page modification date, and a made-up one would mislead crawlers.
  */
-export const STATIC_ROUTES = ['/', '/features/', '/showcase/', '/download/', '/docs/', '/changelog/', '/privacy/'];
+export const STATIC_ROUTES = ['/', '/features/', '/showcase/', '/download/', '/docs/', '/changelog/', '/changelog/android/', '/privacy/'];
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL('https://animaengine.eu');

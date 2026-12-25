@@ -39,9 +39,10 @@ everything else is plain files.
 | `/` | Homepage: hero with a real recording, features, clip showcase, compatibility, architecture, download section |
 | `/features/` | Every shipped feature, grouped, plus the supported file formats |
 | `/showcase/` | The four product clips, the screenshots (with a lightbox) and the ten built-in characters in all their states |
-| `/download/` | Suggested download for the visitor's system, every file of the latest release with SHA-256, verify and install steps, and the Android preview APK |
+| `/download/` | Suggested download for the visitor's system, every file of the latest release with SHA-256, what is new in each app, verify and install steps, and the Android preview APK |
 | `/docs/` | Documentation landing page; guides under `/docs/<slug>/` |
-| `/changelog/` | Release notes of every GitHub release, newest first |
+| `/changelog/` | Release notes of every GitHub release of the desktop app (Windows and Linux), newest first |
+| `/changelog/android/` | Release notes of the Android app's previews, up to the one the download page offers |
 | `/privacy/` | What the apps and the website collect (nothing); `#android` is the Android app's privacy policy, which its Google Play listing links to, so the URL must not change |
 | `/404` | Custom not-found page (`dist/404.html`, served with status 404) |
 | `/sitemap.xml`, `/robots.txt` | For search engines |
@@ -84,7 +85,7 @@ range Worker; use `npm run preview` for a production-like run.
 | `npm test` | Unit tests (Vitest) |
 | `npm run verify:dist` | Checks the built `dist/` (links, anchors, asset references, CSP compatibility, SEO tags, file-size limits) |
 | `npm run validate` | `check` + `test` + `build` + `verify:dist` — run before every deploy |
-| `npm run releases:sync` | Refresh release data from the GitHub Releases API |
+| `npm run releases:sync` | Refresh release data and notes of both apps from the GitHub Releases API |
 | `npm run android:preview -- <tag>` | Point the Android download at an Android release, after checking its APK (`--check`, `--clear`; see [The Android preview](#the-android-preview)) |
 | `npm run downloads:stats` | Print GitHub's download counts per release and platform (`--json` for machine-readable output) |
 | `npm run downloads:count` | Write the download figure the site shows to `src/data/download-count.json` (not committed) |
@@ -101,16 +102,18 @@ worker/                 the range-request Worker (video files only)
 public/                 files served at fixed URLs: _headers, robots.txt, icons, OG image
 site-assets/            original assets, never modified (see "Assets")
 scripts/                maintenance scripts (plain Node ESM, no TypeScript loader needed)
-  sync-releases.mjs     GitHub Releases -> src/data/releases.json + src/content/changelog/
+  sync-releases.mjs     GitHub Releases -> src/data/releases.json + src/content/changelog/,
+                        and the Android app's -> src/data/android-releases.json + src/content/changelog-android/
   android-preview.mjs   an Android release -> src/data/android-preview.json
   derive-assets.mjs     site-assets -> public/ copies and 720p H.264 clips
   verify-dist.mjs       post-build checks
 src/
-  content.config.ts     content collections: docs, changelog
+  content.config.ts     content collections: docs, changelog, androidChangelog
   content/docs/         hand-written guides (Markdown)
   content/changelog/    release notes (generated — do not edit)
+  content/changelog-android/  the Android app's release notes (generated — do not edit)
   data/                 product facts: site.ts, features.ts, platforms.ts, architecture.ts, media.ts, android.ts,
-                        releases.json, android-preview.json
+                        releases.json, android-releases.json, android-preview.json
   lib/                  logic: os-detect.ts, downloads.ts, releases.ts, release-manifest.js, android-preview.ts,
                         apk-signing.js, …
   components/           Astro components (one per UI piece)
@@ -187,6 +190,11 @@ never calls GitHub at runtime; it builds from a committed manifest:
 3. The build validates the manifest with a schema (`src/lib/releases.ts`); a manifest
    with links outside `https://github.com/` or malformed digests fails the build.
 
+The same run reads the `android-v*` releases of
+[the Android app's repository](#the-android-preview) into `src/data/android-releases.json`
+and `src/content/changelog-android/`, for `/changelog/android/`. Both repositories are read
+before anything is written.
+
 On a network error, an API error or a rate limit, the sync prints the reason and
 changes nothing. When GitHub has nothing new, every file stays byte-for-byte the same
 (`updatedAt` in the manifest only moves when the release data changes), so automated
@@ -235,10 +243,15 @@ pre-release tagged `android-v<version>` in that repository. The site never hosts
 The download comes from one small entry, `src/data/android-preview.json`, rather than
 from the release sync:
 
-- the sync reads the desktop's releases, runs unattended every six hours and skips
+- the sync runs unattended every six hours, and the downloads it offers skip
   pre-releases; Android previews are pre-releases, and each one should reach the site
   only when someone has decided it should;
 - the page shows the signing certificate's SHA-256, which GitHub's API does not give.
+
+The sync does read the Android releases' notes and files, for `/changelog/android/` and
+the "What's new" section of `/download/`, but the site shows only the notes of the
+preview the entry offers and older ones (`upToOffered` in `src/lib/release-notes.ts`).
+A test checks that the offered APK's SHA-256 is the one the sync read from GitHub.
 
 `npm run android:preview -- android-v0.1.0-alpha.1` fills the entry. It reads that
 release through the GitHub API and requires exactly one `*-arm64-v8a.apk` with its
@@ -266,8 +279,9 @@ For a new Android preview:
 1. In the Android repository, the owner tags the release, builds and signs the APK with
    `scripts/android-site-apk.sh` and publishes the pre-release with the APK and its
    `.sha256` (its `docs/android/release.md`).
-2. Here: `npm run android:preview -- android-v<version>`, check `git diff`, then
-   `npm run validate` and look at `/download/` with `npm run preview`.
+2. Here: `npm run android:preview -- android-v<version>` and `npm run releases:sync`
+   (for its notes), check `git diff`, then `npm run validate` and look at `/download/`
+   and `/changelog/android/` with `npm run preview`.
 3. Review the hand-written text above against the release, then commit and push.
 
 ## Automatic updates

@@ -11,6 +11,8 @@ import { getDownloadFigure } from '../lib/download-figure';
 import { breadcrumbs, softwareApplication } from '../lib/structured-data';
 import { EMAIL, links } from '../data/site';
 import { androidApp } from '../data/android';
+import { getCollection } from 'astro:content';
+import { firstListItems, leadParagraph } from '../lib/release-notes';
 
 const ctx = getDownloadContext();
 const downloadFigure = getDownloadFigure();
@@ -18,6 +20,12 @@ const { latest, downloads, android } = ctx;
 const deb = downloads.linux.find((o) => o.format === 'deb');
 const appimage = downloads.linux.find((o) => o.format === 'appimage');
 const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
+
+// "What's new": the opening of the latest release's notes, for each app.
+const desktopNotes = latest ? (await getCollection('changelog')).find((e) => e.data.tag === latest.tag) : undefined;
+const androidNotes = android ? (await getCollection('androidChangelog')).find((e) => e.data.tag === android.tag) : undefined;
+const desktopLead = desktopNotes?.body ? leadParagraph(desktopNotes.body) : null;
+const androidItems = androidNotes?.body ? firstListItems(androidNotes.body).slice(0, 5) : [];
 ---
 
 <BaseLayout
@@ -66,6 +74,46 @@ const checksumsFile = latest?.assets.find((a) => /^SHA256SUMS/i.test(a.name));
         }
       </div>
     </section>
+
+    {
+      (latest || android) && (
+        <section id="whats-new" aria-labelledby="whats-new-title">
+          <h2 id="whats-new-title" class="block-title">What’s new</h2>
+          <div class="news-grid">
+            {latest && (
+              <article class="news" aria-labelledby="news-desktop-title">
+                <h3 id="news-desktop-title">Windows and Linux</h3>
+                <p class="news-meta">
+                  Version {latest.version}, <time datetime={isoDay(latest.publishedAt)}>{formatDate(latest.publishedAt)}</time>
+                </p>
+                {desktopLead && <p>{desktopLead}</p>}
+                <a class="link" href={`/changelog/#${latest.tag}`}>
+                  Everything new in {latest.version}
+                </a>
+              </article>
+            )}
+            {android && (
+              <article class="news" aria-labelledby="news-android-title">
+                <h3 id="news-android-title">Android</h3>
+                <p class="news-meta">
+                  Preview {android.version}, <time datetime={isoDay(android.publishedAt)}>{formatDate(android.publishedAt)}</time>
+                </p>
+                {androidItems.length > 0 && (
+                  <ul>
+                    {androidItems.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                <a class="link" href={`/changelog/android/#${android.tag}`}>
+                  Everything new in {android.version}
+                </a>
+              </article>
+            )}
+          </div>
+        </section>
+      )
+    }
 
     {
       latest && (
@@ -267,6 +315,59 @@ apksigner verify --print-certs ${android.fileName}`}</code></pre>
 
   .guide li::marker {
     color: var(--mist);
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-5);
+  }
+
+  .news {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .news h3,
+  .news p,
+  .news ul {
+    margin: 0;
+  }
+
+  .news-meta {
+    color: var(--mist);
+    font-size: var(--t-sm);
+  }
+
+  .news p:not(.news-meta),
+  .news ul {
+    max-width: 60ch;
+    color: var(--haze);
+  }
+
+  .news ul {
+    display: grid;
+    gap: var(--s-2);
+    padding-left: 1.25em;
+  }
+
+  .news li::marker {
+    color: var(--mist);
+  }
+
+  .news .link {
+    margin-top: auto;
+    padding-top: var(--s-2);
+  }
+
+  @media (max-width: 760px) {
+    .news-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .other-grid {

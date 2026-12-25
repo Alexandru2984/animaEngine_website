@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ReleaseList, { type ReleaseItem } from '../../components/ReleaseList.astro';
+import ChangelogSwitch from '../../components/ChangelogSwitch.astro';
+import { getAndroidManifest } from '../../lib/releases';
+import { getAndroidPreview } from '../../lib/android-preview';
+import { upToOffered } from '../../lib/release-notes';
+import { FORMAT_INFO } from '../../lib/downloads';
+import { compareVersions } from '../../lib/release-manifest.js';
+import { formatBytes, formatDate } from '../../lib/format';
+import { androidApp } from '../../data/android';
+import { breadcrumbs } from '../../lib/structured-data';
+
+const manifest = getAndroidManifest();
+const preview = getAndroidPreview();
+const all = (await getCollection('androidChangelog'))
+  .map((entry) => ({ entry, version: entry.data.version }))
+  .sort((a, b) => compareVersions(b.version, a.version));
+
+const items: ReleaseItem[] = upToOffered(all, preview?.version ?? null).map(({ entry }) => {
+  const release = manifest.releases.find((r) => r.tag === entry.data.tag);
+  const apks = (release?.assets ?? []).filter((a) => /\.apk$/i.test(a.name));
+  const sum = apks[0] ? release?.assets.find((a) => a.name === `${apks[0]?.name}.sha256`) : undefined;
+  return {
+    entry,
+    latest: preview?.tag === entry.data.tag,
+    files: apks.map((a) => ({ name: a.name, url: a.url, detail: `${FORMAT_INFO.apk.label}, ${formatBytes(a.size)}` })),
+    checksums: sum ? { url: sum.url, label: 'SHA-256 checksum' } : null,
+  };
+});
+---
+
+<BaseLayout
+  title="Android changelog"
+  description="What is new in each preview of animaEngine for Android, newest first, with links to each release's files on GitHub."
+  jsonLd={[
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Changelog', path: '/changelog/' },
+      { name: 'Android', path: '/changelog/android/' },
+    ]),
+  ]}
+>
+  <PageHeader title="What’s new in animaEngine for Android">
+    <p>
+      A separate app, with its own versions, in <a href={androidApp.links.repo} rel="noopener noreferrer">its own
+      repository</a>. Every version so far is an early, experimental preview: read the
+      <a href="/download/#android-install">notes before you install</a>. These are the notes published with each GitHub
+      pre-release, newest first.
+    </p>
+    <ChangelogSwitch current="android" />
+  </PageHeader>
+
+  {
+    items.length > 0 ? (
+      <ReleaseList items={items}>
+        <p class="synced small muted">
+          Release data last changed on <time datetime={manifest.updatedAt}>{formatDate(manifest.updatedAt)}</time>.
+          For anything newer, see <a href={androidApp.links.releases} rel="noopener noreferrer">GitHub Releases</a>.
+        </p>
+      </ReleaseList>
+    ) : (
+      <div class="container none">
+        <p>
+          No Android preview is offered on this site at the moment. Its releases are on{' '}
+          <a href={androidApp.links.releases} rel="noopener noreferrer">GitHub</a>.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .none {
+    padding-block: var(--s-7) clamp(72px, 10vw, 136px);
+  }
+</style>

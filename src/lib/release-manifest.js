@@ -74,11 +74,13 @@ export function digestToSha256(digest) {
 }
 
 /**
+ * "v1.5.1" -> "1.5.1"; the Android app's "android-v0.1.0-alpha.3" -> "0.1.0-alpha.3".
+ *
  * @param {string} tag
  * @returns {string}
  */
 export function versionFromTag(tag) {
-  return tag.replace(/^v(?=\d)/i, '');
+  return tag.replace(/^(?:android-)?v(?=\d)/i, '');
 }
 
 /**
@@ -260,18 +262,19 @@ export function prepareReleaseNotes(body) {
 }
 
 /**
- * Release bodies are copies of docs/release-notes/<tag>.md, so their relative
- * links ("../config.md", "v1.2.0.md") point into the repository. Rewrites
- * them to absolute GitHub URLs at that tag; leaves code, absolute URLs and
- * in-page anchors alone.
+ * The desktop's release bodies are copies of docs/release-notes/<tag>.md, so
+ * their relative links ("../config.md", "v1.2.0.md") point into the
+ * repository. Rewrites them to absolute GitHub URLs at that tag; leaves code,
+ * absolute URLs and in-page anchors alone.
  *
  * @param {string} markdown
  * @param {string} repository  "owner/name"
  * @param {string} tag
+ * @param {string} [dir]       The folder relative links start from, at the tag.
  * @returns {string}
  */
-export function absolutizeLinks(markdown, repository, tag) {
-  const base = `https://github.com/${repository}/blob/${encodeURIComponent(tag)}/docs/release-notes/`;
+export function absolutizeLinks(markdown, repository, tag, dir = 'docs/release-notes/') {
+  const base = `https://github.com/${repository}/blob/${encodeURIComponent(tag)}/${dir}`;
   const rewrite = (/** @type {string} */ target) => {
     if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) return target;
     try {

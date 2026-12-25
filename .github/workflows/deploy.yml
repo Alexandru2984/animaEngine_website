@@ -1,7 +1,7 @@
 name: Sync releases and deploy
 
-# Keeps animaengine.eu in step with GitHub Releases of animaEngine and with
-# this repository:
+# Keeps animaengine.eu in step with GitHub Releases of animaEngine (and the
+# release notes of the Android app's repository) and with this repository:
 #
 # - push to main         validate and deploy what was pushed;
 # - repository_dispatch  animaEngine published a release (sent by a small
@@ -77,14 +77,14 @@ jobs:
         id: commit
         if: github.event_name != 'push'
         run: |
-          if [ -z "$(git status --porcelain -- src/data/releases.json src/content/changelog)" ]; then
+          if [ -z "$(git status --porcelain -- src/data/releases.json src/content/changelog src/data/android-releases.json src/content/changelog-android)" ]; then
             echo "No new release data."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/data/releases.json src/content/changelog
+          git add src/data/releases.json src/content/changelog src/data/android-releases.json src/content/changelog-android
           git commit -m "Sync release data from GitHub"
           git pull --rebase
           git push

@@ -86,6 +86,11 @@ describe('small helpers', () => {
     expect(versionFromTag('v1.0.0-rc3')).toBe('1.0.0-rc3');
     expect(versionFromTag('nightly')).toBe('nightly');
   });
+
+  it('strips the Android app’s prefix from its tags', () => {
+    expect(versionFromTag('android-v0.1.0-alpha.3')).toBe('0.1.0-alpha.3');
+    expect(versionFromTag('android-nightly')).toBe('android-nightly');
+  });
 });
 
 describe('compareVersions', () => {
@@ -198,6 +203,12 @@ describe('absolutizeLinks', () => {
       'See [policy](https://github.com/Alexandru2984/animaEngine/blob/v1.5.0/docs/stability-policy.md), ' +
         '[1.2](https://github.com/Alexandru2984/animaEngine/blob/v1.5.0/docs/release-notes/v1.2.0.md "notes") and ' +
         '[log](https://github.com/Alexandru2984/animaEngine/blob/v1.5.0/CHANGELOG.md#top).',
+    );
+  });
+
+  it('starts relative links from another folder when asked', () => {
+    expect(absolutizeLinks('[doc](docs/x.md)', 'Alexandru2984/animeEngine_android', 'android-v0.1.0-alpha.4', '')).toBe(
+      '[doc](https://github.com/Alexandru2984/animeEngine_android/blob/android-v0.1.0-alpha.4/docs/x.md)',
     );
   });
 

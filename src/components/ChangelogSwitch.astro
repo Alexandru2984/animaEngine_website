@@ -1,0 +1,55 @@
+---
+/** Moves between the two apps' changelogs: Windows and Linux, and Android. */
+interface Props {
+  current: 'desktop' | 'android';
+}
+const { current } = Astro.props;
+const apps = [
+  { id: 'desktop', href: '/changelog/', label: 'Windows and Linux' },
+  { id: 'android', href: '/changelog/android/', label: 'Android' },
+] as const;
+---
+
+<nav class="switch" aria-label="Changelogs">
+  {
+    apps.map((app) => (
+      <a href={app.href} aria-current={app.id === current ? 'page' : undefined}>
+        {app.label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  /* The same control as "Not your system? Show:" on /download/. */
+  .switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: var(--s-5);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--night);
+  }
+
+  .switch a {
+    display: inline-grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 7px;
+    color: var(--haze);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .switch a:hover {
+    color: var(--moon);
+  }
+
+  .switch a[aria-current='page'] {
+    background: var(--moon);
+    color: var(--star-ink);
+  }
+</style>

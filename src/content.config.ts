@@ -16,17 +16,25 @@ const docs = defineCollection({
   }),
 });
 
+const releaseNotes = z.object({
+  title: z.string(),
+  version: z.string(),
+  tag: z.string(),
+  publishedAt: z.iso.datetime(),
+  prerelease: z.boolean(),
+  url: z.url(),
+});
+
 /** Release notes, generated from GitHub Releases by scripts/sync-releases.mjs. */
 const changelog = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/changelog' }),
-  schema: z.object({
-    title: z.string(),
-    version: z.string(),
-    tag: z.string(),
-    publishedAt: z.iso.datetime(),
-    prerelease: z.boolean(),
-    url: z.url(),
-  }),
+  schema: releaseNotes,
 });
 
-export const collections = { docs, changelog };
+/** The Android app's release notes, from its own repository, by the same script. */
+const androidChangelog = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/changelog-android' }),
+  schema: releaseNotes,
+});
+
+export const collections = { docs, changelog, androidChangelog };

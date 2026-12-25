@@ -1,0 +1,258 @@
+---
+/**
+ * The release notes of one app, newest first: a list of versions on the side,
+ * then each release with its notes and files. Used by /changelog/ (Windows
+ * and Linux) and /changelog/android/. Anything in the default slot follows
+ * the last release.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { formatDate, isoDay } from '../lib/format';
+
+export interface ReleaseFile {
+  name: string;
+  url: string;
+  detail: string;
+}
+
+export interface ReleaseItem {
+  entry: CollectionEntry<'changelog'> | CollectionEntry<'androidChangelog'>;
+  latest: boolean;
+  files: ReleaseFile[];
+  checksums: { url: string; label: string } | null;
+}
+
+interface Props {
+  items: ReleaseItem[];
+}
+
+const { items } = Astro.props;
+const rendered = await Promise.all(items.map(async (item) => ({ ...item, Content: (await render(item.entry)).Content })));
+// When every version is a pre-release, as the Android app's are so far, the
+// list does not repeat it on each line; each release still says so.
+const markPrereleases = !items.every((item) => item.entry.data.prerelease);
+---
+
+<div class="container layout">
+  <nav class="versions" aria-label="Versions">
+    <ul>
+      {
+        rendered.map(({ entry }) => (
+          <li>
+            <a href={`#${entry.data.tag}`}>
+              <span class="version">{entry.data.version}</span>
+              {markPrereleases && entry.data.prerelease && <span class="pre">pre-release</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="releases">
+    {
+      rendered.map(({ entry, latest, files, checksums, Content }) => (
+        <article class="release" id={entry.data.tag} aria-labelledby={`${entry.data.tag}-title`}>
+          <header class="release-head">
+            <div>
+              <h2 id={`${entry.data.tag}-title`}>{entry.data.title}</h2>
+              <p class="meta">
+                <time datetime={isoDay(entry.data.publishedAt)}>{formatDate(entry.data.publishedAt)}</time>
+                {latest && <span class="status status-stable">Latest</span>}
+                {entry.data.prerelease && <span class="status status-experimental">Pre-release</span>}
+              </p>
+            </div>
+            <a class="btn btn-small" href={entry.data.url} rel="noopener noreferrer">
+              <Icon name="github" size={18} /> Release page
+            </a>
+          </header>
+
+          <div class="prose notes">
+            <Content />
+          </div>
+
+          {files.length > 0 && (
+            <details class="files">
+              <summary>
+                Files of {entry.data.version} ({files.length})
+              </summary>
+              <ul>
+                {files.map((f) => (
+                  <li>
+                    <a href={f.url} rel="noopener noreferrer">
+                      {f.name}
+                    </a>
+                    <span class="muted">{f.detail}</span>
+                  </li>
+                ))}
+                {checksums && (
+                  <li>
+                    <a href={checksums.url} rel="noopener noreferrer">
+                      {checksums.label}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </details>
+          )}
+        </article>
+      ))
+    }
+
+    <slot />
+  </div>
+</div>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: var(--s-7);
+    padding-block: var(--s-7) clamp(72px, 10vw, 136px);
+  }
+
+  .versions ul {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .versions a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    margin-left: -1px;
+    padding: 5px 14px;
+    border-left: 2px solid transparent;
+    color: var(--haze);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .versions a:hover {
+    border-left-color: var(--violet);
+    color: var(--moon);
+  }
+
+  .version {
+    white-space: nowrap;
+  }
+
+  .pre {
+    color: var(--mist);
+    font-family: var(--text);
+    font-size: 0.72rem;
+  }
+
+  .releases {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    min-width: 0;
+  }
+
+  .release {
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .release-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px 24px;
+    margin-bottom: var(--s-5);
+  }
+
+  .release-head h2 {
+    margin: 0 0 6px;
+    font-size: var(--t-2xl);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--haze);
+  }
+
+  .notes {
+    max-width: none;
+  }
+
+  .notes :global(h3) {
+    font-size: 1.15rem;
+  }
+
+  .notes :global(pre) {
+    background: var(--night);
+  }
+
+  .files {
+    margin-top: 20px;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 14px;
+  }
+
+  .files summary {
+    cursor: pointer;
+    color: var(--violet);
+    font-weight: 700;
+  }
+
+  .files ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .files li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.92rem;
+  }
+
+  .files li a {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* What a page puts after the last release. */
+  .releases > :global(.synced) {
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .versions ul {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border: 0;
+    }
+
+    .versions a {
+      margin: 0;
+      padding: 4px 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+    }
+  }
+</style>
