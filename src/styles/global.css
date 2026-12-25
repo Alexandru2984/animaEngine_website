@@ -550,11 +550,15 @@ tbody th {
   color: var(--haze);
 }
 
+/* Long lines wrap instead of scrolling sideways: on a phone a scrolling block
+   is out of a keyboard's reach (WCAG 2.1.1), and wrapping only changes the
+   display, so copied text stays the same. */
 .prose pre,
 pre.code {
   margin: 0 0 1.4em;
   padding: 16px 18px;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-control);
   background: #0e0b1d;
