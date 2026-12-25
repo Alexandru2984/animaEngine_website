@@ -2,16 +2,16 @@
   "$comment": "Written by scripts/android-preview.mjs from the Android app's GitHub release. Do not edit by hand.",
   "repository": "Alexandru2984/animeEngine_android",
   "preview": {
-    "tag": "android-v0.1.0-alpha.3",
-    "version": "0.1.0-alpha.3",
-    "publishedAt": "2026-12-25T18:43:57Z",
+    "tag": "android-v0.1.0-alpha.4",
+    "version": "0.1.0-alpha.4",
+    "publishedAt": "2026-12-25T20:50:32Z",
     "prerelease": true,
-    "releaseUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/tag/android-v0.1.0-alpha.3",
-    "fileName": "animaengine-0.1.0-alpha.3-arm64-v8a.apk",
-    "url": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.3/animaengine-0.1.0-alpha.3-arm64-v8a.apk",
-    "checksumUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.3/animaengine-0.1.0-alpha.3-arm64-v8a.apk.sha256",
+    "releaseUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/tag/android-v0.1.0-alpha.4",
+    "fileName": "animaengine-0.1.0-alpha.4-arm64-v8a.apk",
+    "url": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.4/animaengine-0.1.0-alpha.4-arm64-v8a.apk",
+    "checksumUrl": "https://github.com/Alexandru2984/animeEngine_android/releases/download/android-v0.1.0-alpha.4/animaengine-0.1.0-alpha.4-arm64-v8a.apk.sha256",
     "size": 14530444,
-    "sha256": "06848de5d9486f45c03c54985c2756a9d2c6a56f522df5bf31fc1401f8d7405d",
+    "sha256": "350e748c699ed6013280fe78438134fa1cf21fdc82cd0164a34ca9dbfc0c4e87",
     "certificateSha256": "1fb32259dfb959a8a1b8fb91df502561e819b3c2e7d4373c55f34df759d199bc"
   }
 }
