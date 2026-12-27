@@ -15,7 +15,7 @@ export const site = {
   url: 'https://animaengine.eu',
   tagline: 'Animated characters that live on your desktop',
   description:
-    'animaEngine is a free, open-source desktop overlay written in Rust: animated characters walk, bounce and play over your windows while every click passes through. For Linux, with an experimental Windows build.',
+    'animaEngine is a free, open-source desktop overlay written in Rust: animated characters walk, bounce and play over your windows while every click passes through. For Linux, with a preview for Windows.',
   license: { name: 'MIT License', url: `${BLOB}/LICENSE` },
   copyright: 'animaEngine contributors',
   themeColor: '#15131d',

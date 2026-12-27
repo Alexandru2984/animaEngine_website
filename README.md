@@ -2,7 +2,7 @@
 
 The source of **[animaengine.eu](https://animaengine.eu)**, the official website of
 [animaEngine](https://github.com/Alexandru2984/animaEngine) — a Rust desktop overlay
-that puts animated characters on Linux (and, experimentally, Windows) desktops.
+that puts animated characters on Linux (and, as a preview, Windows) desktops.
 
 The site is built with [Astro](https://astro.build) as static files and served by
 [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/).
@@ -353,11 +353,13 @@ version numbers and changelog update by themselves. By hand:
    ```
 3. Review what the release changes on the site and update the hand-written parts:
    - `src/data/features.ts` — new or changed features;
-   - `src/data/platforms.ts` — support status (e.g. Windows leaving "experimental",
+   - `src/data/platforms.ts` — support status (e.g. Windows leaving "preview",
      Flatpak or AUR becoming published);
    - `src/lib/site-downloads.ts` (`OS_INFO`) — per-platform notes on the download page;
-   - `src/content/docs/*.md` — commands that name a version (installation guide) and
-     `checkedAgainst` in each page's front matter;
+   - `src/content/docs/*.md` — what the guides say, and `checkedAgainst` in each page's
+     front matter. Commands that name a file of the release write `LATEST_DEB`,
+     `LATEST_APPIMAGE` or `LATEST_SUMS`, which the build fills in from the latest stable
+     release (`src/lib/release-tokens.ts`); a token with no such file fails the build;
    - the release named in `src/pages/docs/index.astro` ("checked against") and in
      `src/data/site.ts`.
 4. Commit and push (the workflow deploys), or `npm run deploy` by hand.

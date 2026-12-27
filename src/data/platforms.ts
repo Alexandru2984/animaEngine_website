@@ -86,7 +86,7 @@ export const environments: PlatformRow[] = [
     id: 'windows',
     name: 'Windows',
     detail: 'x86_64, installer or portable ZIP, a preview since 1.5',
-    status: 'experimental',
+    status: 'preview',
     notes:
       'Built and tested under Wine so far, not yet on a real Windows machine. The files are not signed yet, so SmartScreen asks before running them. Reports are very welcome.',
   },

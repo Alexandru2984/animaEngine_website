@@ -32,7 +32,7 @@ const androidItems = androidNotes?.body ? firstListItems(androidNotes.body).slic
   title="Download"
   description={
     latest
-      ? `Download animaEngine ${latest.version} for Linux (.deb, AppImage) or Windows (experimental installer and ZIP)${android ? ', or the early Android preview (APK)' : ''}, with SHA-256 checksums and install steps.`
+      ? `Download animaEngine ${latest.version} for Linux (.deb, AppImage) or Windows (installer and ZIP, a preview)${android ? ', or the early Android preview (APK)' : ''}, with SHA-256 checksums and install steps.`
       : 'Download animaEngine for Linux or Windows from GitHub Releases.'
   }
   jsonLd={[softwareApplication(latest), breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Download', path: '/download/' }])]}

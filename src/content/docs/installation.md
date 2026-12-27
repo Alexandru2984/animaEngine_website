@@ -19,9 +19,9 @@ Every [GitHub release](https://github.com/Alexandru2984/animaEngine/releases) ca
 Compare the file with the release's checksum list before you run it. GitHub also attests where each file was built.
 
 ```bash
-sha256sum -c --ignore-missing SHA256SUMS-v1.7.0.txt
+sha256sum -c --ignore-missing LATEST_SUMS
 # gh 2.49 or newer — a distribution's may be older: cli.github.com
-gh attestation verify anima-engine_1.7.0-1_amd64.deb --repo Alexandru2984/animaEngine
+gh attestation verify LATEST_DEB --repo Alexandru2984/animaEngine
 ```
 
 ## Linux
@@ -29,7 +29,7 @@ gh attestation verify anima-engine_1.7.0-1_amd64.deb --repo Alexandru2984/animaE
 ### Debian and Ubuntu (.deb)
 
 ```bash
-sudo apt install ./anima-engine_1.7.0-1_amd64.deb
+sudo apt install ./LATEST_DEB
 ```
 
 To remove it again: `sudo apt remove anima-engine`.
@@ -37,8 +37,8 @@ To remove it again: `sudo apt remove anima-engine`.
 ### AppImage (most distributions)
 
 ```bash
-chmod +x animaEngine-1.7.0-x86_64.AppImage
-./animaEngine-1.7.0-x86_64.AppImage
+chmod +x LATEST_APPIMAGE
+./LATEST_APPIMAGE
 ```
 
 To remove it, delete the file.
@@ -58,7 +58,7 @@ flatpak run eu.animaengine.Anima
 
 A `PKGBUILD` lives in the repository under `packaging/aur/`; the AUR package has not been published yet.
 
-## Windows (experimental)
+## Windows (preview)
 
 From 1.5, each release also carries a Windows installer and a portable ZIP, both for x86_64.
 

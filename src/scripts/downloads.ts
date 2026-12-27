@@ -78,7 +78,8 @@ function renderDownload(
       `Your processor looks like ${ARCH_NAMES[rec.archMismatch]}, but animaEngine publishes ${ARCH_LABELS[option.arch]} builds only, and they have not been tested on your processor.`,
     );
   }
-  if (payload.os[rec.os].status === 'experimental') notes.push(payload.os[rec.os].note);
+  // Android's preview has its own warning above; Windows's goes here.
+  if (!android && payload.os[rec.os].status === 'preview') notes.push(payload.os[rec.os].note);
   if (notes.length > 0) setText(node, 'note', notes.join(' '));
   else slot(node, 'note-row')?.remove();
 
@@ -125,7 +126,7 @@ function renderPicker(picker: HTMLElement, payload: PickerPayload, detection: De
         : info.status === 'coming-soon'
           ? [
               `animaEngine for ${info.name} is coming soon`,
-              `${info.note} Until then it runs on Linux and, experimentally, on Windows.`,
+              `${info.note} Until then it runs on Linux and, as a preview, on Windows.`,
             ]
           : [`No ${info.name} package in ${payload.version}`, 'This release has no file for this system.'];
     node = renderMessage(picker, title, text, [
@@ -143,7 +144,7 @@ function renderPicker(picker: HTMLElement, payload: PickerPayload, detection: De
       : renderMessage(
           picker,
           'animaEngine is a desktop app',
-          `It runs on Linux and, experimentally, on Windows — not on ${OS_NAMES[rec.os]}. Open this page on your computer, or choose a system below.`,
+          `It runs on Linux and, as a preview, on Windows — not on ${OS_NAMES[rec.os]}. Open this page on your computer, or choose a system below.`,
           [],
         );
   } else {
@@ -174,16 +175,16 @@ function labelCallToActions(detection: Detection) {
   const androidPreview = detection.os === 'android' && document.querySelector('[data-os-cta][data-android-preview]') !== null;
   if (detection.os === 'linux' || detection.os === 'windows' || androidPreview) {
     for (const label of document.querySelectorAll<HTMLElement>('[data-os-cta-label]')) {
-      label.textContent = `Download for ${OS_NAMES[detection.os]}`;
+      label.textContent = androidPreview ? 'Get the Android preview' : `Download for ${OS_NAMES[detection.os]}`;
     }
   }
   const note =
     detection.os === 'windows'
-      ? 'The Windows build is new and experimental: tested under Wine so far, not signed yet.'
+      ? 'The Windows build is a preview: tested under Wine so far, not signed yet.'
       : detection.os === 'macos'
-        ? 'animaEngine runs on Linux and, experimentally, Windows. macOS is not supported.'
+        ? 'animaEngine runs on Linux and, as a preview, Windows. macOS is not supported.'
         : androidPreview
-          ? 'The Android app is not on Google Play yet: the download page has the APK, and what to know before you install it.'
+          ? 'The Android app is an early preview, not on Google Play yet. The download page has its APK and what to know before you install it, and the desktop app for Linux and Windows.'
           : null;
   if (!note) return;
   for (const el of document.querySelectorAll<HTMLElement>('[data-os-cta-note]')) {

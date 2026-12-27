@@ -10,6 +10,12 @@ sources:
 
 Something not here? [Open an issue](https://github.com/Alexandru2984/animaEngine/issues/new/choose) with the diagnostic report (*Appearance → About → Copy diagnostic report*).
 
+## About the name
+
+### Is this the Anima Engine sold on Steam?
+
+No. animaEngine costs nothing and is open source: its code is [on GitHub](https://github.com/Alexandru2984/animaEngine), and its files come from the [download page](/download/), through GitHub Releases. It has no connection with the paid app called Anima Engine that another developer sells on Steam.
+
 ## Using it
 
 ### I click a character and nothing happens
